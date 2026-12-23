@@ -49,6 +49,9 @@ class CatalogImporterTest extends TestCase
         $this->assertSame(['Composizione: 80% cotone, 20% poliestere', 'Modello con cappuccio & zip', 'Tasca a marsupio', 'Vestibilità regolare'], $example->summary_lines);
         $this->assertStringStartsWith('Rinnova il tuo guardaroba con la felpa Marca Prova', $example->description);
         $this->assertStringNotContainsString('<', $example->description);
+        $this->assertStringContainsString('<strong>felpa Marca Prova</strong>', $example->description_html);
+        $this->assertStringStartsWith('<p>Composizione: 80% cotone', $example->summary_html);
+        $this->assertSame('Felpa uomo Marca Prova con cappuccio. Scoprila ora.', $example->meta_description);
         $this->assertTrue($example->has_full_description);
         $this->assertSame([44, 10], $example->category_external_ids);
         $this->assertSame('2026-11-03 10:00:00', $example->created_on_shop_at->format('Y-m-d H:i:s'));
