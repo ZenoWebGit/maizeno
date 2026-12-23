@@ -12,7 +12,7 @@ class HubLayoutComposer
     public function __construct(private Request $request) {}
 
     /**
-     * Give the hub layout the shop whose name and logo go in the page header.
+     * Give the panel layouts the shop whose name and logo go in the page header.
      */
     public function compose(View $view): void
     {
@@ -20,6 +20,17 @@ class HubLayoutComposer
     }
 
     private function shop(): ?Shop
+    {
+        return $this->request->user()?->is_admin
+            ? $this->shopOfThePage() ?? $this->onlyShop()
+            : $this->onlyShop();
+    }
+
+    /**
+     * The shop the address points at. Read only for administrators, so a visitor
+     * cannot walk through the connected shops by changing the address.
+     */
+    private function shopOfThePage(): ?Shop
     {
         $shop = $this->request->route('shop');
 
@@ -37,7 +48,14 @@ class HubLayoutComposer
             return Shop::query()->find($this->request->integer('shop'));
         }
 
-        // With a single connected shop every hub page is about that shop.
+        return null;
+    }
+
+    /**
+     * With a single connected shop every page of the panel is about that shop.
+     */
+    private function onlyShop(): ?Shop
+    {
         $shops = Shop::query()->where('is_active', true)->limit(2)->get();
 
         return $shops->count() === 1 ? $shops->first() : null;

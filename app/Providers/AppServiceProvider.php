@@ -26,6 +26,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! app()->isProduction());
 
-        View::composer('layouts.hub', HubLayoutComposer::class);
+        View::composer(['layouts.hub', 'layouts.guest'], HubLayoutComposer::class);
     }
 }
