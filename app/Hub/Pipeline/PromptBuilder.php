@@ -124,6 +124,8 @@ class PromptBuilder
 
         Quando un dato che servirebbe non c'è (composizione, pesantezza, imbottitura) non scriverlo e aggiungi un dubbio: verrà controllato da una persona con il capo in mano.
 
+        Scrivi testo semplice, senza HTML e senza asterischi. L'unica eccezione è il grassetto della descrizione, che si scrive tra <strong> e </strong> dove la guida lo chiede. Nella descrizione i paragrafi si separano con una riga vuota.
+
         {$guide}
 
         ## Categorie assegnabili (identificativo — nome)

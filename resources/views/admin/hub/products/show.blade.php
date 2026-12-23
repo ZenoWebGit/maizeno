@@ -174,6 +174,7 @@
                     <div>
                         <label for="description" class="mb-2 block text-sm font-medium">Descrizione <span class="font-normal text-stone-500" data-count-for="description"></span></label>
                         <textarea id="description" name="description" rows="10" required @disabled(! $reviewable) class="{{ $input }}">{{ old('description', $fields['description'] ?? '') }}</textarea>
+                        <p class="mt-1 text-xs text-stone-500">Il grassetto si scrive tra &lt;strong&gt; e &lt;/strong&gt; e non conta nei caratteri.</p>
                         @error('description')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
@@ -274,7 +275,7 @@
 
             document.querySelectorAll('[data-count-for]').forEach((counter) => {
                 const field = document.getElementById(counter.dataset.countFor);
-                const update = () => { counter.textContent = `(${field.value.trim().length} caratteri)`; };
+                const update = () => { counter.textContent = `(${field.value.replace(/<\/?strong>/gi, '').trim().length} caratteri)`; };
                 field.addEventListener('input', update);
                 update();
             });

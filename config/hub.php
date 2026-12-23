@@ -55,6 +55,10 @@ return [
         'summary_max_lines' => 10,
         'description_min_length' => 850,
         'description_max_length' => 1250,
+        'description_max_paragraphs' => 2,
+        'description_max_bold' => 2,
+        // Parole che i testi ripetono troppo: quante volte al massimo in una descrizione.
+        'overused_words' => ['guardaroba' => 1],
         'meta_description_min_length' => 120,
         'meta_description_max_length' => 155,
         'composition_prefix' => 'Composizione:',
