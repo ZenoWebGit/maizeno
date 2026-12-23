@@ -7,3 +7,6 @@
 @else
     <span class="hub-tag bg-emerald-100 text-emerald-800">Attivo</span>
 @endif
+@if ($shop->is_active && ! $shop->rewrites_sheets)
+    <span class="hub-tag bg-stone-100 text-stone-700">Sola lettura</span>
+@endif

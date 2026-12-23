@@ -149,6 +149,22 @@ class ShopConsoleTest extends TestCase
             ->assertSessionHas('status', 'Il modulo risponde: versione 1.0.0, 3 eventi in coda, scritture bloccate sul negozio.');
     }
 
+    public function test_a_new_shop_is_only_read_until_rewriting_is_switched_on(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('admin.hub.shops.store'), $this->payload(['slug' => 'solo-lettura']));
+        $shop = Shop::query()->where('slug', 'solo-lettura')->sole();
+
+        $this->assertFalse($shop->rewrites_sheets);
+        $this->actingAs($admin)->get(route('admin.hub.shops.index'))->assertSee('Sola lettura');
+
+        $this->actingAs($admin)->put(route('admin.hub.shops.update', $shop), $this->payload(['slug' => 'solo-lettura', 'rewrites_sheets' => '1']));
+
+        $this->assertTrue($shop->refresh()->rewrites_sheets);
+        $this->actingAs($admin)->get(route('admin.hub.shops.index'))->assertDontSee('Sola lettura');
+    }
+
     public function test_category_labels_are_saved_only_for_the_shop_in_the_address(): void
     {
         $shop = Shop::factory()->create();

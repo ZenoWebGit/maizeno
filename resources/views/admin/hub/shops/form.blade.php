@@ -96,6 +96,14 @@
             <input type="checkbox" name="is_paused" value="1" @checked(old('is_paused', $shop->is_paused))>
             In pausa: non legge eventi e non elabora
         </label>
+        <label class="flex items-start gap-2 text-sm">
+            <input type="hidden" name="rewrites_sheets" value="0">
+            <input type="checkbox" name="rewrites_sheets" value="1" class="mt-1" @checked(old('rewrites_sheets', $shop->rewrites_sheets))>
+            <span>
+                Riscrive le schede
+                <span class="block text-xs text-stone-500">Spento: l'hub legge i prodotti nuovi e ne conserva i dati, senza produrre schede e senza chiamare Claude. All'accensione i prodotti già letti entrano in lavorazione.</span>
+            </span>
+        </label>
         @if ($shop->exists)
             <label class="flex items-center gap-2 text-sm">
                 <input type="hidden" name="regenerate_secret" value="0">

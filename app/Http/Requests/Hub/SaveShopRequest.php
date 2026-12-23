@@ -40,6 +40,7 @@ class SaveShopRequest extends FormRequest
             'daily_token_limit' => ['nullable', 'integer', 'min:1'],
             'is_active' => ['sometimes', 'boolean'],
             'is_paused' => ['sometimes', 'boolean'],
+            'rewrites_sheets' => ['sometimes', 'boolean'],
             'regenerate_secret' => ['sometimes', 'boolean'],
             'style_guide' => ['nullable', 'string', 'max:20000'],
         ];

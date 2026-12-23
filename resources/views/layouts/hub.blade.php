@@ -57,7 +57,7 @@
                     </div>
                     <div class="flex items-center gap-4 text-xs">
                         @if ($hubShop)
-                            <span class="hidden border border-white/30 px-2 py-1 font-bold uppercase tracking-[0.08em] sm:inline">{{ $hubShop->name }} · {{ $hubShop->autonomy_level->label() }}</span>
+                            <span class="hidden border border-white/30 px-2 py-1 font-bold uppercase tracking-[0.08em] sm:inline">{{ $hubShop->name }} · {{ $hubShop->rewrites_sheets ? $hubShop->autonomy_level->label() : 'Sola lettura' }}</span>
                         @endif
                         <form method="POST" action="{{ route('admin.logout') }}">
                             @csrf

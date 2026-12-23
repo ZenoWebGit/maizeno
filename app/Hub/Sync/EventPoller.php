@@ -3,12 +3,14 @@
 namespace App\Hub\Sync;
 
 use App\Enums\ProductStatus;
+use App\Hub\Connectors\ConnectorException;
 use App\Hub\Connectors\ConnectorFactory;
 use App\Hub\Connectors\ShopConnector;
 use App\Jobs\ProcessProduct;
 use App\Models\AuditLog;
 use App\Models\Shop;
 use App\Models\TrackedProduct;
+use Illuminate\Support\Str;
 
 /**
  * Reads the queue of a shop module and turns its events into tracked products.
@@ -16,7 +18,10 @@ use App\Models\TrackedProduct;
  */
 class EventPoller
 {
-    public function __construct(private readonly ConnectorFactory $connectors) {}
+    public function __construct(
+        private readonly ConnectorFactory $connectors,
+        private readonly SnapshotReader $snapshots,
+    ) {}
 
     /**
      * @return int Number of events handled.
@@ -57,6 +62,43 @@ class EventPoller
         }
 
         return $products->count();
+    }
+
+    /**
+     * For a shop that is only read: keeps the data of the new products, as the source
+     * wrote them, and leaves them waiting. Nothing is written and no sheet is produced.
+     *
+     * @return int Number of products read.
+     */
+    public function collectSettled(Shop $shop): int
+    {
+        $products = $shop->products()
+            ->where('status', ProductStatus::Detected)
+            ->where('last_event_at', '<=', now()->subSeconds(config('hub.shop.settle_seconds')))
+            ->where(fn ($query) => $query->whereNull('collected_at')->orWhereColumn('collected_at', '<', 'last_event_at'))
+            ->oldest('last_event_at')
+            ->limit(config('hub.shop.collect_per_poll'))
+            ->get();
+
+        $read = 0;
+
+        foreach ($products as $product) {
+            try {
+                $this->snapshots->refresh($product);
+            } catch (ConnectorException $exception) {
+                // Back of the line: one product in trouble must not hold up the others.
+                $product->update(['last_event_at' => now()]);
+                $shop->update(['last_error' => Str::limit("Prodotto {$product->external_id}: {$exception->getMessage()}", 1000)]);
+
+                continue;
+            }
+
+            $product->update(['collected_at' => now()]);
+            AuditLog::record('collected', product: $product);
+            $read++;
+        }
+
+        return $read;
     }
 
     /**

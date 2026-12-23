@@ -49,8 +49,8 @@ class ProcessProduct implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        if (! $product->shop->canBePolled()) {
-            // Paused or switched off: leave it for the next poll.
+        if (! $product->shop->canBePolled() || ! $product->shop->rewrites_sheets) {
+            // Paused, switched off or only read: leave it for the next poll.
             $product->update(['status' => ProductStatus::Detected]);
 
             return;

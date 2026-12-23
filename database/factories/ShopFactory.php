@@ -30,6 +30,7 @@ class ShopFactory extends Factory
             'spec_feature_name' => 'Specifica Prodotto',
             'is_active' => true,
             'is_paused' => false,
+            'rewrites_sheets' => true,
             'event_cursor' => 0,
         ];
     }
