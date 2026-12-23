@@ -142,6 +142,85 @@ class EventPollerTest extends TestCase
         Queue::assertPushed(ProcessProduct::class, fn (ProcessProduct $job): bool => $job->productId === $settled->id);
     }
 
+    public function test_a_shop_that_is_only_read_keeps_the_data_of_settled_products_and_queues_nothing(): void
+    {
+        Queue::fake();
+        $shop = Shop::factory()->create(['rewrites_sheets' => false]);
+        $quiet = now()->subSeconds(config('hub.shop.settle_seconds') + 5);
+        $settled = TrackedProduct::factory()->for($shop)->create(['external_id' => 501, 'snapshot' => null, 'brand' => null, 'last_event_at' => $quiet]);
+        $fresh = TrackedProduct::factory()->for($shop)->create(['external_id' => 502, 'snapshot' => null, 'last_event_at' => now()]);
+        $this->fakeShopModule(['prodotto' => fn (array $call): array => $this->shopSnapshot(['id_product' => $call['id_product']])]);
+
+        $this->assertSame(1, app(EventPoller::class)->collectSettled($shop));
+        $this->assertSame(0, app(EventPoller::class)->collectSettled($shop));
+
+        $settled->refresh();
+        $this->assertSame(ProductStatus::Detected, $settled->status);
+        $this->assertSame('TJM REG BABY CORDUROY SHIRT EXT', $settled->rawName());
+        $this->assertSame('Marca Prova', $settled->brand);
+        $this->assertNotNull($settled->collected_at);
+        $this->assertNull($fresh->refresh()->collected_at);
+        $this->assertCount(1, $this->moduleCallsTo('prodotto'));
+        $this->assertSame(1, AuditLog::query()->where('action', 'collected')->count());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_a_product_changed_after_it_was_read_is_read_again(): void
+    {
+        $shop = Shop::factory()->create(['rewrites_sheets' => false]);
+        $quiet = now()->subSeconds(config('hub.shop.settle_seconds') + 5);
+        TrackedProduct::factory()->for($shop)->create(['external_id' => 501, 'last_event_at' => $quiet, 'collected_at' => $quiet->copy()->subHour()]);
+        TrackedProduct::factory()->for($shop)->create(['external_id' => 502, 'last_event_at' => $quiet, 'collected_at' => now()]);
+        $this->fakeShopModule(['prodotto' => fn (array $call): array => $this->shopSnapshot(['id_product' => $call['id_product']])]);
+
+        $this->assertSame(1, app(EventPoller::class)->collectSettled($shop));
+        $this->assertSame(501, $this->moduleCallsTo('prodotto')[0]['id_product']);
+    }
+
+    public function test_a_product_that_cannot_be_read_goes_to_the_back_of_the_line(): void
+    {
+        $shop = Shop::factory()->create(['rewrites_sheets' => false, 'base_url' => 'https://negozio.test']);
+        $quiet = now()->subSeconds(config('hub.shop.settle_seconds') + 5);
+        $product = TrackedProduct::factory()->for($shop)->create(['external_id' => 501, 'snapshot' => null, 'last_event_at' => $quiet]);
+        Http::preventStrayRequests();
+        Http::fake(['negozio.test/*' => Http::response(['ok' => false, 'error' => 'product_not_found'], 404)]);
+
+        $this->assertSame(0, app(EventPoller::class)->collectSettled($shop));
+
+        $product->refresh();
+        $this->assertNull($product->collected_at);
+        $this->assertTrue($product->last_event_at->greaterThan($quiet));
+        $this->assertStringContainsString('Prodotto 501', $shop->refresh()->last_error);
+    }
+
+    public function test_the_poll_command_reads_without_queueing_when_the_shop_is_only_read(): void
+    {
+        Queue::fake();
+        $shop = Shop::factory()->create(['rewrites_sheets' => false]);
+        TrackedProduct::factory()->for($shop)->create(['external_id' => 501, 'snapshot' => null, 'last_event_at' => now()->subHour()]);
+        $this->fakeShopModule([
+            'eventi' => ['events' => [], 'cursor' => 0],
+            'prodotto' => fn (array $call): array => $this->shopSnapshot(),
+        ]);
+
+        $this->artisan('hub:poll')->assertSuccessful();
+
+        $this->assertNotNull($shop->products()->sole()->collected_at);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_a_queued_product_of_a_shop_that_is_only_read_goes_back_to_waiting(): void
+    {
+        $shop = Shop::factory()->create(['rewrites_sheets' => false]);
+        $product = TrackedProduct::factory()->for($shop)->status(ProductStatus::Queued)->create();
+        Http::preventStrayRequests();
+
+        ProcessProduct::dispatchSync($product->id);
+
+        $this->assertSame(ProductStatus::Detected, $product->refresh()->status);
+        Http::assertNothingSent();
+    }
+
     public function test_the_poll_command_skips_paused_shops_and_survives_a_shop_in_trouble(): void
     {
         Queue::fake();

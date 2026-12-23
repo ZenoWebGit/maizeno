@@ -39,6 +39,8 @@ return [
         'events_per_poll' => 200,
         // Secondi senza nuovi eventi prima di elaborare un prodotto appena creato.
         'settle_seconds' => (int) env('HUB_SETTLE_SECONDS', 120),
+        // Prodotti letti a ogni giro per i negozi in sola lettura.
+        'collect_per_poll' => 25,
     ],
 
     /*

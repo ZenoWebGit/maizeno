@@ -11,6 +11,7 @@ use App\Hub\Claude\ClaudeResponse;
 use App\Hub\Claude\TokenBudget;
 use App\Hub\Connectors\ConnectorFactory;
 use App\Hub\Review\ReviewService;
+use App\Hub\Sync\SnapshotReader;
 use App\Models\AuditLog;
 use App\Models\BrandSheet;
 use App\Models\ProductRun;
@@ -33,6 +34,7 @@ class ProductPipeline
         private readonly ProposalChecker $checker,
         private readonly TokenBudget $budget,
         private readonly ReviewService $reviews,
+        private readonly SnapshotReader $snapshots,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ class ProductPipeline
         $shop = $product->shop;
 
         $this->budget->ensureAvailable($shop);
-        $this->refreshSnapshot($product);
+        $this->snapshots->refresh($product);
 
         $run = ProductRun::query()->firstOrCreate(
             ['idempotency_key' => $product->idempotencyKey()],
@@ -77,19 +79,6 @@ class ProductPipeline
         $this->reviews->deliver($proposal);
 
         return $proposal;
-    }
-
-    private function refreshSnapshot(TrackedProduct $product): void
-    {
-        $snapshot = $this->connectors->for($product->shop)->product($product->external_id);
-
-        $product->update([
-            'snapshot' => $snapshot,
-            'snapshot_hash' => hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR)),
-            'reference' => $snapshot['reference'] ?? $product->reference,
-            'brand' => data_get($snapshot, 'brand.name', $product->brand),
-            'is_active_on_shop' => isset($snapshot['active']) ? (bool) $snapshot['active'] : $product->is_active_on_shop,
-        ]);
     }
 
     private function produce(TrackedProduct $product, ProductRun $run, ?string $note): Proposal

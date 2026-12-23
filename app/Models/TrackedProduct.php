@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['shop_id', 'external_id', 'reference', 'brand', 'status', 'snapshot', 'snapshot_hash', 'approved_fields_hash', 'is_active_on_shop', 'score', 'reasons', 'needs_garment_check', 'attempt', 'detected_at', 'last_event_at', 'processed_at', 'approved_at', 'approved_by'])]
+#[Fillable(['shop_id', 'external_id', 'reference', 'brand', 'status', 'snapshot', 'snapshot_hash', 'approved_fields_hash', 'is_active_on_shop', 'score', 'reasons', 'needs_garment_check', 'attempt', 'detected_at', 'last_event_at', 'collected_at', 'processed_at', 'approved_at', 'approved_by'])]
 class TrackedProduct extends Model
 {
     /** @use HasFactory<TrackedProductFactory> */
@@ -29,6 +29,7 @@ class TrackedProduct extends Model
             'is_active_on_shop' => 'boolean',
             'needs_garment_check' => 'boolean',
             'detected_at' => 'datetime',
+            'collected_at' => 'datetime',
             'last_event_at' => 'datetime',
             'processed_at' => 'datetime',
             'approved_at' => 'datetime',
