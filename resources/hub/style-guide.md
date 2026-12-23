@@ -21,15 +21,16 @@ Scrivi in italiano, per un negozio online di abbigliamento, calzature e accessor
 
 ## Descrizione lunga
 
-- Un solo paragrafo tra 850 e 1.250 caratteri.
+- Tra 850 e 1.250 caratteri, in un paragrafo o al massimo due.
+- Nella prima frase il nome del prodotto senza codice, seguito dalla marca, tra <strong> e </strong>. Al massimo un secondo grassetto più avanti.
 - Occasioni d'uso, abbinamenti, invito finale.
-- Nessun dato tecnico che non sia già nel riepilogo.
+- Nessun dato tecnico che non sia già nel riepilogo. Mai il codice del prodotto.
 - Testo originale: non copiare il produttore né gli esempi.
 - Varia l'attacco: non iniziare come gli esempi ricevuti.
 
 ## Meta descrizione
 
-- Tra 120 e 155 caratteri, una frase compiuta con marca, tipo e genere, e un invito finale.
+- Tra 120 e 155 caratteri, una frase compiuta con marca, tipo e genere, e un invito finale. Mai il codice del prodotto.
 
 ## Categorie
 

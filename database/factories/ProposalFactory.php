@@ -30,7 +30,7 @@ class ProposalFactory extends Factory
                     'Tasca a marsupio',
                     'Vestibilità regolare',
                 ],
-                'description' => str_repeat('Una felpa pensata per accompagnare le giornate fredde con comodità. ', 14),
+                'description' => 'La <strong>felpa uomo con cappuccio e logo Marca Prova</strong> accompagna le giornate fredde. '.str_repeat('Una felpa pensata per accompagnare le giornate fredde con comodità. ', 13),
                 'meta_description' => 'Felpa uomo Marca Prova con cappuccio e logo: comoda, calda e facile da abbinare. Scoprila ora nello shop online e scegli la tua.',
                 'secondary_category_ids' => [],
             ],

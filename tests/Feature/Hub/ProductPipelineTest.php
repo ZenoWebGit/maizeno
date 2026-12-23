@@ -271,7 +271,7 @@ class ProductPipelineTest extends TestCase
         return [
             'name' => 'Camicia uomo in velluto a coste DM0DM23517',
             'summary_lines' => ['Composizione: 100% cotone', 'Velluto a coste sottili', 'Collo classico', 'Chiusura con bottoni', 'Vestibilità regolare'],
-            'description' => str_repeat('Una camicia in velluto che accompagna le giornate fresche con un tocco morbido e curato. ', 11),
+            'description' => 'La <strong>camicia uomo in velluto a coste Marca Prova</strong> veste le giornate fresche. '.str_repeat('Una camicia in velluto che accompagna le giornate fresche con un tocco morbido e curato. ', 10),
             'meta_description' => 'Camicia uomo Marca Prova in velluto a coste: morbida, calda e facile da abbinare. Scopri il modello e scegli la tua taglia.',
             'secondary_category_ids' => [44],
             'doubts' => [],

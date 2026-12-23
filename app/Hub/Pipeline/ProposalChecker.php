@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
  */
 class ProposalChecker
 {
+    public function __construct(private readonly TextFormatter $formatter) {}
+
     /**
      * @param  array<string, mixed>  $fields
      * @param  list<array<string, mixed>>  $facts
@@ -28,6 +30,7 @@ class ProposalChecker
             ...$this->checkSummary($fields, $facts),
             ...$this->checkDescription($product, $fields),
             ...$this->checkMetaDescription($fields),
+            ...$this->checkReferenceOnlyInName($product, $fields),
             ...$this->checkCategories($product, $fields),
             ...$this->checkForbiddenPhrases($fields),
         ];
@@ -121,7 +124,8 @@ class ProposalChecker
     private function checkDescription(TrackedProduct $product, array $fields): array
     {
         $issues = [];
-        $description = trim((string) ($fields['description'] ?? ''));
+        $marked = trim((string) ($fields['description'] ?? ''));
+        $description = $this->formatter->plain($marked);
         $length = Str::length($description);
 
         if ($length < config('hub.rules.description_min_length') || $length > config('hub.rules.description_max_length')) {
@@ -152,7 +156,72 @@ class ProposalChecker
             }
         }
 
+        return [...$issues, ...$this->checkDescriptionForm($product, $marked, $description)];
+    }
+
+    /**
+     * How the description is laid out: paragraphs, bold on name and brand, words used too often.
+     *
+     * @return list<array{code: string, severity: string, message: string}>
+     */
+    private function checkDescriptionForm(TrackedProduct $product, string $marked, string $description): array
+    {
+        $issues = [];
+
+        $paragraphs = count(array_filter(preg_split('/\R{2,}/u', $marked) ?: [], fn (string $paragraph): bool => trim($paragraph) !== ''));
+        $maxParagraphs = config('hub.rules.description_max_paragraphs');
+
+        if ($paragraphs > $maxParagraphs) {
+            $issues[] = $this->issue('description_paragraphs', 'warning', "La descrizione ha {$paragraphs} paragrafi: al massimo {$maxParagraphs}.");
+        }
+
+        $bold = $this->formatter->boldPhrases($marked);
+        $beforeBold = (string) (preg_split('#<strong>#i', $marked, 2)[0] ?? '');
+
+        if ($bold === []) {
+            $issues[] = $this->issue('description_bold', 'warning', 'Nella descrizione manca il grassetto su nome e marca.');
+        } elseif (preg_match('/[.!?]\s/u', $this->formatter->plain($beforeBold).' ')) {
+            $issues[] = $this->issue('description_bold', 'warning', 'Il grassetto su nome e marca deve stare nella prima frase della descrizione.');
+        } elseif (filled($product->brand) && ! Str::contains(Str::lower($bold[0]), Str::lower((string) $product->brand))) {
+            $issues[] = $this->issue('description_bold', 'warning', 'Il primo grassetto della descrizione deve contenere il nome del prodotto e la marca.');
+        }
+
+        $maxBold = config('hub.rules.description_max_bold');
+
+        if (count($bold) > $maxBold) {
+            $issues[] = $this->issue('description_bold_count', 'warning', 'La descrizione ha '.count($bold)." grassetti: al massimo {$maxBold}.");
+        }
+
+        foreach (config('hub.rules.overused_words') as $word => $max) {
+            $count = Str::substrCount(Str::lower($description), Str::lower($word));
+
+            if ($count > $max) {
+                $issues[] = $this->issue('description_overused_word', 'warning', "La parola \"{$word}\" compare {$count} volte nella descrizione: al massimo {$max}.");
+            }
+        }
+
         return $issues;
+    }
+
+    /**
+     * The product code belongs to the name only: in the other texts it is noise for who reads.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return list<array{code: string, severity: string, message: string}>
+     */
+    private function checkReferenceOnlyInName(TrackedProduct $product, array $fields): array
+    {
+        $reference = Str::lower(trim((string) $product->reference));
+
+        if (Str::length($reference) < 4) {
+            return [];
+        }
+
+        $text = Str::lower($this->formatter->plain((string) ($fields['description'] ?? ''))."\n".(string) ($fields['meta_description'] ?? ''));
+
+        return Str::contains($text, $reference)
+            ? [$this->issue('reference_in_text', 'blocking', 'Il codice del prodotto compare nella descrizione o nella meta descrizione: va solo nel nome.')]
+            : [];
     }
 
     /**
@@ -263,7 +332,7 @@ class ProposalChecker
             ->latest('id')
             ->limit($limit)
             ->get()
-            ->map(fn (Proposal $proposal): string => (string) ($proposal->fields['description'] ?? ''));
+            ->map(fn (Proposal $proposal): string => $this->formatter->plain((string) ($proposal->fields['description'] ?? '')));
 
         // The sheets written by hand on the shop count too: a new text must not repeat them.
         $onShop = CatalogExample::query()

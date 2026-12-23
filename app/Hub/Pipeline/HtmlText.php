@@ -12,10 +12,15 @@ class HtmlText
      *
      * @return list<string>
      */
-    public function lines(string $html): array
+    public function lines(string $html, bool $keepBold = false): array
     {
         $text = (string) preg_replace('#<\s*br\s*/?\s*>|</\s*(p|li|div|tr|h[1-6])\s*>#i', "\n", $html);
-        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        if ($keepBold) {
+            $text = (string) preg_replace('#<\s*(/?)\s*(?:strong|b)(?:\s[^>]*)?>#i', '<$1strong>', $text);
+        }
+
+        $text = html_entity_decode(strip_tags($text, $keepBold ? '<strong>' : null), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         $lines = [];
 
@@ -34,8 +39,8 @@ class HtmlText
     /**
      * The same text with a blank line between paragraphs.
      */
-    public function paragraphs(string $html): string
+    public function paragraphs(string $html, bool $keepBold = false): string
     {
-        return implode("\n\n", $this->lines($html));
+        return implode("\n\n", $this->lines($html, $keepBold));
     }
 }

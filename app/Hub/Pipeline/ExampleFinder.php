@@ -15,6 +15,8 @@ use Illuminate\Support\Collection;
  */
 class ExampleFinder
 {
+    public function __construct(private readonly HtmlText $html) {}
+
     /**
      * Closest sheets first: same brand and type, then same type, then same brand.
      *
@@ -117,7 +119,17 @@ class ExampleFinder
             'nome' => $example->name,
             'riepilogo' => $example->summary_lines,
             // Short descriptions belong to the old generation of texts: they are not a model to follow.
-            'descrizione' => $example->has_full_description ? $example->description : null,
+            'descrizione' => $example->has_full_description ? $this->description($example) : null,
         ], fn (mixed $value): bool => $value !== null))->values();
+    }
+
+    /**
+     * The description with its bold, as the writer is asked to mark it.
+     */
+    private function description(CatalogExample $example): ?string
+    {
+        return filled($example->description_html)
+            ? $this->html->paragraphs((string) $example->description_html, keepBold: true)
+            : $example->description;
     }
 }

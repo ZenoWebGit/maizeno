@@ -47,6 +47,7 @@ class ProposalCheckerTest extends TestCase
     public static function brokenSheets(): array
     {
         $weight = ['Composizione: 80% cotone, 20% poliestere', 'Peso invernale, interno in felpa', 'Cappuccio', 'Vestibilità regolare'];
+        $sentence = 'Una felpa pensata per accompagnare le giornate fredde con comodità. ';
 
         return [
             'codice non in fondo' => [['name' => 'Felpa AB1C234567 uomo con cappuccio'], self::SOURCE, 'name_code_not_last', 'blocking'],
@@ -61,6 +62,14 @@ class ProposalCheckerTest extends TestCase
             'pesantezza senza fonte' => [['summary_lines' => $weight], self::SOURCE, 'weight_without_source', 'blocking'],
             'descrizione corta' => [['description' => 'Troppo breve.'], self::SOURCE, 'description_length', 'warning'],
             'meta descrizione corta' => [['meta_description' => 'Felpa uomo.'], self::SOURCE, 'meta_description_length', 'warning'],
+            'grassetto assente' => [['description' => str_repeat($sentence, 14)], self::SOURCE, 'description_bold', 'warning'],
+            'grassetto dopo la prima frase' => [['description' => 'Una felpa calda. La <strong>felpa uomo Marca Prova</strong> è comoda. '.str_repeat($sentence, 13)], self::SOURCE, 'description_bold', 'warning'],
+            'grassetto senza marca' => [['description' => 'La <strong>felpa uomo con cappuccio</strong> è comoda. '.str_repeat($sentence, 13)], self::SOURCE, 'description_bold', 'warning'],
+            'troppi grassetti' => [['description' => 'La <strong>felpa uomo Marca Prova</strong> è <strong>comoda</strong> e <strong>calda</strong>. '.str_repeat($sentence, 13)], self::SOURCE, 'description_bold_count', 'warning'],
+            'troppi paragrafi' => [['description' => 'La <strong>felpa uomo Marca Prova</strong> è comoda.'."\n\n".str_repeat($sentence, 6)."\n\n".str_repeat($sentence, 7)], self::SOURCE, 'description_paragraphs', 'warning'],
+            'parola ripetuta' => [['description' => 'Rinnova il guardaroba con la <strong>felpa uomo Marca Prova</strong>, da tenere nel guardaroba. '.str_repeat($sentence, 13)], self::SOURCE, 'description_overused_word', 'warning'],
+            'codice nella descrizione' => [['description' => 'La <strong>felpa uomo Marca Prova ab1c234567</strong> è comoda. '.str_repeat($sentence, 13)], self::SOURCE, 'reference_in_text', 'blocking'],
+            'codice nella meta descrizione' => [['meta_description' => 'Felpa uomo Marca Prova AB1C234567 con cappuccio e logo: comoda, calda e facile da abbinare. Scoprila ora e scegli la tua.'], self::SOURCE, 'reference_in_text', 'blocking'],
             'categoria promozionale' => [['secondary_category_ids' => [77]], self::SOURCE, 'category_not_assignable', 'blocking'],
             'categoria inesistente' => [['secondary_category_ids' => [999]], self::SOURCE, 'category_not_assignable', 'blocking'],
             'nessuna categoria' => [['secondary_category_ids' => []], self::SOURCE, 'no_secondary_category', 'warning'],
@@ -101,14 +110,14 @@ class ProposalCheckerTest extends TestCase
     {
         $texts = app(TextFormatter::class)->toShopTexts([
             'name' => "  Felpa <b>uomo</b>\n AB1  ",
-            'summary_lines' => ['Composizione: 100% cotone', '<script>alert(1)</script>Tasca & zip', ''],
-            'description' => "Primo paragrafo.\n\nSecondo <a href=\"x\">paragrafo</a>.",
+            'summary_lines' => ['Composizione: <strong>100% cotone</strong>', '<script>alert(1)</script>Tasca & zip', ''],
+            'description' => "La <strong>felpa & co</strong> è <STRONG class=\"x\">calda</STRONG>.\n\nSecondo <a href=\"x\">paragrafo</a>.",
             'meta_description' => 'Meta',
         ]);
 
         $this->assertSame('Felpa uomo AB1', $texts['name']);
         $this->assertSame('<p>Composizione: 100% cotone</p><p>alert(1)Tasca &amp; zip</p>', $texts['description_short']);
-        $this->assertSame('<p>Primo paragrafo.</p><p>Secondo paragrafo.</p>', $texts['description']);
+        $this->assertSame('<p>La <strong>felpa &amp; co</strong> è calda.</p><p>Secondo paragrafo.</p>', $texts['description']);
     }
 
     /**

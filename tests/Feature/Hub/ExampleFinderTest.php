@@ -53,6 +53,18 @@ class ExampleFinderTest extends TestCase
         $this->assertSame('Felpa', $examples[0]['tipo']);
     }
 
+    public function test_the_description_of_an_example_keeps_its_bold_and_nothing_else(): void
+    {
+        $product = TrackedProduct::factory()->create();
+        CatalogExample::factory()->for($product->shop)->create([
+            'description_html' => '<p>Scegli la <b class="x">felpa uomo</b> <strong>Marca Prova</strong> per il <em>tempo libero</em>.</p><p>Secondo paragrafo.</p>',
+        ]);
+
+        $examples = app(ExampleFinder::class)->for($product);
+
+        $this->assertSame("Scegli la <strong>felpa uomo</strong> <strong>Marca Prova</strong> per il tempo libero.\n\nSecondo paragrafo.", $examples[0]['descrizione']);
+    }
+
     public function test_short_descriptions_of_the_old_generation_are_not_shown_as_a_model(): void
     {
         $product = TrackedProduct::factory()->create();
