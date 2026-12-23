@@ -7,6 +7,7 @@ use App\Http\Requests\Hub\SaveShopRequest;
 use App\Hub\Connectors\ConnectorFactory;
 use App\Hub\Pipeline\PromptBuilder;
 use App\Hub\Sync\DictionarySync;
+use App\Jobs\ImportCatalog;
 use App\Models\AuditLog;
 use App\Models\Shop;
 use Illuminate\Http\RedirectResponse;
@@ -57,6 +58,8 @@ class ShopController extends Controller
             'shop' => $shop,
             'styleGuide' => $shop->activePromptPack?->body ?? '',
             'styleGuideVersion' => $prompts->styleGuide($shop)['version'],
+            'catalogExamples' => $shop->catalogExamples()->count(),
+            'catalogImportError' => $this->catalogImportError($shop),
         ]);
     }
 
@@ -109,6 +112,35 @@ class ShopController extends Controller
         $writes = ($health['writes_enabled'] ?? false) ? 'scritture abilitate' : 'scritture bloccate sul negozio';
 
         return back()->with('status', "Il modulo risponde: versione {$version}, {$queue} eventi in coda, {$writes}.");
+    }
+
+    /**
+     * The reason the last reading of the catalog failed, until a later one succeeds.
+     */
+    private function catalogImportError(Shop $shop): ?string
+    {
+        $last = AuditLog::query()
+            ->where('shop_id', $shop->id)
+            ->whereIn('action', ['catalog_imported', 'catalog_import_failed'])
+            ->latest('id')
+            ->first();
+
+        return $last?->action === 'catalog_import_failed' ? ($last->details['error'] ?? 'errore sconosciuto') : null;
+    }
+
+    /**
+     * Reading a whole catalog takes minutes, so it runs in the queue.
+     */
+    public function importCatalog(Request $request, Shop $shop): RedirectResponse
+    {
+        if (! $shop->is_active || ! $shop->hasSecret()) {
+            return back()->withErrors(['shop' => 'Il negozio è spento o senza segreto: il catalogo non può essere letto.']);
+        }
+
+        ImportCatalog::dispatch($shop->id);
+        AuditLog::record('catalog_import_requested', shop: $shop, user: $request->user());
+
+        return back()->with('status', 'Lettura del catalogo avviata: gli esempi arrivano entro qualche minuto.');
     }
 
     /**

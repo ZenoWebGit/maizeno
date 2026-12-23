@@ -37,6 +37,7 @@
                         <tr>
                             <th class="px-5 py-3 font-medium">Categoria</th>
                             <th class="px-5 py-3 font-medium">Percorso</th>
+                            <th class="px-5 py-3 font-medium">Schede nel catalogo</th>
                             <th class="px-5 py-3 font-medium">Etichetta</th>
                         </tr>
                     </thead>
@@ -45,6 +46,7 @@
                             <tr class="border-t border-stone-100">
                                 <td class="px-5 py-3 font-medium">{{ $category->name }} <span class="font-normal text-stone-500">· {{ $category->external_id }}</span></td>
                                 <td class="px-5 py-3 text-stone-600">{{ $category->path ?? '—' }}</td>
+                                <td class="px-5 py-3 tabular-nums text-stone-600">{{ $category->catalog_sheets_count ?? '—' }}</td>
                                 <td class="px-5 py-3">
                                     <label for="label-{{ $category->external_id }}" class="sr-only">Etichetta di {{ $category->name }}</label>
                                     <select id="label-{{ $category->external_id }}" name="labels[{{ $category->external_id }}]" class="hub-select">
@@ -56,7 +58,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-5 py-8 text-center text-stone-500">Nessuna categoria in questa vista.</td>
+                                <td colspan="4" class="px-5 py-8 text-center text-stone-500">Nessuna categoria in questa vista.</td>
                             </tr>
                         @endforelse
                     </tbody>

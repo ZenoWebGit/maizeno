@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['shop_id', 'external_id', 'parent_external_id', 'name', 'path', 'label', 'is_active'])]
+#[Fillable(['shop_id', 'external_id', 'parent_external_id', 'name', 'path', 'label', 'is_active', 'catalog_sheets_count'])]
 class ShopCategory extends Model
 {
     /** @use HasFactory<ShopCategoryFactory> */

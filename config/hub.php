@@ -88,4 +88,23 @@ return [
 
     'examples_per_request' => 3,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Esempi presi dal catalogo
+    |--------------------------------------------------------------------------
+    |
+    | Le schede già scritte sul negozio fanno da modello. Quelle ancora grezze
+    | (nome in maiuscolo, riepilogo senza righe) restano fuori.
+    |
+    */
+
+    'examples' => [
+        'page_size' => 100,
+        'min_summary_lines' => 3,
+        // Sotto questa lunghezza la descrizione è della vecchia generazione: non viene mostrata come modello.
+        'full_description_min_length' => 800,
+        // Tra quante schede vicine si scelgono gli esempi di una richiesta, per non passare sempre le stesse.
+        'pool_size' => 12,
+    ],
+
 ];

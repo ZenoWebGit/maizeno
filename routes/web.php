@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('shops', ShopController::class)->except(['show', 'destroy']);
             Route::post('/shops/{shop}/sync', [ShopController::class, 'sync'])->name('shops.sync');
             Route::post('/shops/{shop}/check', [ShopController::class, 'check'])->name('shops.check');
+            Route::post('/shops/{shop}/import-catalog', [ShopController::class, 'importCatalog'])->name('shops.import-catalog');
             Route::get('/shops/{shop}/categories', [CategoryController::class, 'index'])->name('shops.categories.index');
             Route::patch('/shops/{shop}/categories', [CategoryController::class, 'update'])->name('shops.categories.update');
             Route::get('/shops/{shop}/brands', [BrandSheetController::class, 'index'])->name('shops.brands.index');

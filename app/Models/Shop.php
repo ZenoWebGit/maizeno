@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'logo_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'is_active', 'is_paused', 'rewrites_sheets', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'last_error'])]
+#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'logo_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'is_active', 'is_paused', 'rewrites_sheets', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'catalog_imported_at', 'last_error'])]
 #[Hidden(['secret'])]
 class Shop extends Model
 {
@@ -32,6 +32,7 @@ class Shop extends Model
             'feature_dictionary' => 'array',
             'last_polled_at' => 'datetime',
             'dictionaries_synced_at' => 'datetime',
+            'catalog_imported_at' => 'datetime',
         ];
     }
 
@@ -57,6 +58,14 @@ class Shop extends Model
     public function brandSheets(): HasMany
     {
         return $this->hasMany(BrandSheet::class);
+    }
+
+    /**
+     * @return HasMany<CatalogExample, $this>
+     */
+    public function catalogExamples(): HasMany
+    {
+        return $this->hasMany(CatalogExample::class);
     }
 
     /**

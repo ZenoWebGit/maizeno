@@ -22,6 +22,13 @@ interface ShopConnector
     public function product(int $externalId): array;
 
     /**
+     * One page of the sheets already on the shop, in order of identifier.
+     *
+     * @return array{products: list<array<string, mixed>>, cursor: int, more: bool}
+     */
+    public function catalog(int $afterId, int $limit): array;
+
+    /**
      * @return array{categories: list<array<string, mixed>>, features: list<array<string, mixed>>, brands: list<array<string, mixed>>}
      */
     public function dictionaries(): array;

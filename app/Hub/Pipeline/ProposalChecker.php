@@ -4,6 +4,7 @@ namespace App\Hub\Pipeline;
 
 use App\Enums\CategoryLabel;
 use App\Enums\ProductStatus;
+use App\Models\CatalogExample;
 use App\Models\Proposal;
 use App\Models\ShopCategory;
 use App\Models\TrackedProduct;
@@ -251,19 +252,31 @@ class ProposalChecker
      */
     private function recentDescriptions(TrackedProduct $product): array
     {
-        return Proposal::query()
+        $limit = config('hub.rules.recent_descriptions');
+
+        $approved = Proposal::query()
             ->whereHas('product', fn ($query) => $query
                 ->where('shop_id', $product->shop_id)
                 ->where('brand', $product->brand)
                 ->where('status', ProductStatus::Approved)
                 ->whereKeyNot($product->id))
             ->latest('id')
-            ->limit(config('hub.rules.recent_descriptions'))
+            ->limit($limit)
             ->get()
-            ->map(fn (Proposal $proposal): string => (string) ($proposal->fields['description'] ?? ''))
-            ->filter()
-            ->values()
-            ->all();
+            ->map(fn (Proposal $proposal): string => (string) ($proposal->fields['description'] ?? ''));
+
+        // The sheets written by hand on the shop count too: a new text must not repeat them.
+        $onShop = CatalogExample::query()
+            ->where('shop_id', $product->shop_id)
+            ->where('brand', $product->brand)
+            ->where('external_id', '!=', $product->external_id)
+            ->whereNotNull('description')
+            ->orderByDesc('created_on_shop_at')
+            ->orderByDesc('external_id')
+            ->limit($limit)
+            ->pluck('description');
+
+        return $approved->concat($onShop)->filter()->values()->all();
     }
 
     private function opening(string $text): string

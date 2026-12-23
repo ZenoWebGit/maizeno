@@ -21,6 +21,10 @@
             @csrf
             <button type="submit" class="hub-btn">Aggiorna i dizionari</button>
         </form>
+        <form method="POST" action="{{ route('admin.hub.shops.import-catalog', $shop) }}">
+            @csrf
+            <button type="submit" class="hub-btn">Leggi gli esempi dal catalogo</button>
+        </form>
         <a href="{{ route('admin.hub.shops.categories.index', $shop) }}" class="hub-btn">Categorie</a>
         <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="hub-btn">Marche</a>
     </div>
@@ -33,7 +37,11 @@
         <p class="mt-5 text-sm text-stone-600">
             Guida in uso: {{ $styleGuideVersion === 0 ? 'predefinita' : 'versione '.$styleGuideVersion }}.
             Dizionari aggiornati: {{ $shop->dictionaries_synced_at?->format('d/m/Y H:i') ?? 'mai' }}.
+            Esempi dal catalogo: {{ $catalogExamples }} {{ $catalogExamples === 1 ? 'scheda' : 'schede' }}, ultima lettura {{ $shop->catalog_imported_at?->format('d/m/Y H:i') ?? 'mai' }}.
         </p>
+        @if ($catalogImportError)
+            <p class="mt-2 text-sm text-red-700">L'ultima lettura del catalogo non è riuscita: {{ $catalogImportError }}</p>
+        @endif
 
         <div class="mt-6 flex gap-2">
             <button type="submit" class="hub-btn hub-btn-primary">Salva</button>
