@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\ProductStatus;
 use App\Models\Shop;
+use App\Models\TrackedProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -42,6 +44,20 @@ class DashboardControllerTest extends TestCase
         $response->assertSee('Dashboard');
         $response->assertSee('Giulia Bianchi');
         $response->assertSee('Amministratore');
+    }
+
+    public function test_the_dashboard_counts_the_sheets_waiting_and_lists_the_shops(): void
+    {
+        $shop = Shop::factory()->create(['name' => 'Negozio Prova', 'is_paused' => true]);
+        TrackedProduct::factory()->for($shop)->count(2)->create(['status' => ProductStatus::InReview]);
+        TrackedProduct::factory()->for($shop)->create(['status' => ProductStatus::Error]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertViewHas('work', fn (array $work): bool => $work['review'] === 2 && $work['errors'] === 1 && $work['detected'] === 3);
+        $response->assertSeeInOrder(['Negozio Prova', 'In pausa']);
+        $response->assertSee('title="Schede da revisionare">2<', false);
     }
 
     public function test_the_dashboard_shares_the_layout_and_the_sections_of_the_review_console(): void

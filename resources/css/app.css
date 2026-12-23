@@ -13,9 +13,9 @@
 }
 
 /*
- * Review console. The hub pages share the panel's utilities; inside this scope the neutral
- * palette, the corners and the typeface follow the storefront the reviewers already know:
- * white pages, black bars, square corners, wide-tracked uppercase labels.
+ * Back office. One scope for the whole panel: a management tool laid out with a side menu,
+ * a title bar and white work surfaces on grey, drawn with the storefront's own means:
+ * black, white and one red, square corners, Roboto, uppercase labels.
  */
 .hub-theme {
     --color-stone-50: #f7f7f7;
@@ -38,16 +38,56 @@
 }
 
 .hub-theme thead th {
-    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-stone-700;
+    @apply px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-stone-600;
+}
+
+.hub-theme tbody td {
+    @apply px-4 py-2.5;
+}
+
+.hub-theme tbody tr:hover {
+    @apply bg-stone-50;
 }
 
 @layer components {
+    .hub-nav-link {
+        @apply flex items-center justify-between gap-3 border-b-2 border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-stone-600 hover:bg-stone-50 hover:text-stone-950 lg:border-b-0 lg:border-l-[3px] lg:px-5;
+    }
+
+    .hub-nav-link-active {
+        @apply border-brand bg-stone-100 font-bold text-stone-950 hover:bg-stone-100;
+    }
+
+    .hub-nav-label {
+        @apply hidden px-5 pt-5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400 lg:block;
+    }
+
+    .hub-nav-count {
+        @apply min-w-5 bg-brand px-1.5 py-0.5 text-center text-[11px] leading-none font-bold tabular-nums text-white;
+    }
+
+    .hub-stat {
+        @apply border border-l-[3px] border-stone-200 border-l-stone-950 bg-white px-4 py-3;
+    }
+
+    .hub-stat-alert {
+        @apply border-l-brand;
+    }
+
+    .hub-stat-label {
+        @apply text-[11px] font-bold uppercase tracking-[0.08em] text-stone-500;
+    }
+
+    .hub-stat-value {
+        @apply mt-1 text-2xl leading-none font-bold tabular-nums text-stone-950;
+    }
+
     .hub-btn {
-        @apply inline-flex items-center justify-center border border-stone-950 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] whitespace-nowrap text-stone-950 hover:bg-stone-950 hover:text-white;
+        @apply inline-flex items-center justify-center border border-stone-950 bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.08em] whitespace-nowrap text-stone-950 hover:bg-stone-950 hover:text-white;
     }
 
     .hub-btn-sm {
-        @apply px-3 py-1.5 text-[11px];
+        @apply px-2.5 py-1.5;
     }
 
     .hub-btn-primary {
@@ -59,22 +99,22 @@
     }
 
     .hub-select {
-        @apply border border-stone-950 bg-white px-3 py-1.5 text-sm text-stone-950;
+        @apply border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-950 focus:border-stone-950;
     }
 
     .hub-tab {
-        @apply border-b-2 border-transparent pb-1 text-xs font-bold uppercase tracking-[0.14em] text-stone-500 hover:text-stone-950;
+        @apply -mb-px border-b-2 border-transparent px-1 py-2.5 text-xs font-bold uppercase tracking-[0.08em] whitespace-nowrap text-stone-500 hover:text-stone-950;
     }
 
     .hub-tab-active {
-        @apply border-stone-950 text-stone-950;
+        @apply border-brand text-stone-950;
     }
 
     .hub-tag {
-        @apply inline-block px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] whitespace-nowrap;
+        @apply inline-block px-2 py-1 text-[10px] leading-none font-bold uppercase tracking-[0.08em] whitespace-nowrap;
     }
 
     .hub-heading {
-        @apply text-sm font-bold uppercase tracking-[0.14em] text-stone-950;
+        @apply text-xs font-bold uppercase tracking-[0.1em] text-stone-950;
     }
 }

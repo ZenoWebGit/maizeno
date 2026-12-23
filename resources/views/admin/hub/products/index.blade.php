@@ -17,46 +17,46 @@
 @endphp
 
 @section('content')
-    <dl class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach (['detected' => 'Rilevati oggi', 'processed' => 'Elaborati oggi', 'review' => 'Da rivedere', 'approved' => 'Approvati oggi'] as $key => $label)
-            <div class="rounded-2xl border border-stone-200 bg-white px-5 py-4">
-                <dt class="text-sm text-stone-500">{{ $label }}</dt>
-                <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $counters[$key] }}</dd>
+            <div class="hub-stat {{ $key === 'review' && $counters[$key] > 0 ? 'hub-stat-alert' : '' }}">
+                <dt class="hub-stat-label">{{ $label }}</dt>
+                <dd class="hub-stat-value">{{ $counters[$key] }}</dd>
             </div>
         @endforeach
     </dl>
 
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <nav class="flex flex-wrap gap-x-6 gap-y-2">
-            @foreach ($filters as $key => $label)
-                <a href="{{ route('admin.hub.products.index', array_filter(['filter' => $key, 'shop' => $shopId, 'brand' => $brand])) }}"
-                    class="hub-tab {{ $filter === $key ? 'hub-tab-active' : '' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </nav>
-
-        <form method="GET" action="{{ route('admin.hub.products.index') }}" class="flex flex-wrap items-center gap-2">
-            <input type="hidden" name="filter" value="{{ $filter }}">
-            <label for="shop" class="sr-only">Negozio</label>
-            <select id="shop" name="shop" class="hub-select">
-                <option value="">Tutti i negozi</option>
-                @foreach ($shops as $shop)
-                    <option value="{{ $shop->id }}" @selected($shopId === $shop->id)>{{ $shop->name }}</option>
+    <section class="overflow-hidden border border-stone-200 bg-white">
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-stone-200 px-4">
+            <nav class="flex gap-x-5 overflow-x-auto" aria-label="Viste">
+                @foreach ($filters as $key => $label)
+                    <a href="{{ route('admin.hub.products.index', array_filter(['filter' => $key, 'shop' => $shopId, 'brand' => $brand])) }}"
+                        class="hub-tab {{ $filter === $key ? 'hub-tab-active' : '' }}">
+                        {{ $label }}
+                    </a>
                 @endforeach
-            </select>
-            <label for="brand" class="sr-only">Marca</label>
-            <select id="brand" name="brand" class="hub-select">
-                <option value="">Tutte le marche</option>
-                @foreach ($brands as $option)
-                    <option value="{{ $option }}" @selected($brand === $option)>{{ $option }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="hub-btn hub-btn-sm">Filtra</button>
-        </form>
-    </div>
+            </nav>
 
-    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <form method="GET" action="{{ route('admin.hub.products.index') }}" class="flex flex-wrap items-center gap-2 py-2">
+                <input type="hidden" name="filter" value="{{ $filter }}">
+                <label for="shop" class="sr-only">Negozio</label>
+                <select id="shop" name="shop" class="hub-select">
+                    <option value="">Tutti i negozi</option>
+                    @foreach ($shops as $shop)
+                        <option value="{{ $shop->id }}" @selected($shopId === $shop->id)>{{ $shop->name }}</option>
+                    @endforeach
+                </select>
+                <label for="brand" class="sr-only">Marca</label>
+                <select id="brand" name="brand" class="hub-select">
+                    <option value="">Tutte le marche</option>
+                    @foreach ($brands as $option)
+                        <option value="{{ $option }}" @selected($brand === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="hub-btn hub-btn-sm">Filtra</button>
+            </form>
+        </div>
+
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-stone-50 text-stone-500">
@@ -77,14 +77,14 @@
                         <tr class="border-t border-stone-100 align-top">
                             <td class="px-5 py-3">
                                 @if ($product->firstImageUrl())
-                                    <img src="{{ $product->firstImageUrl() }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="h-14 w-14 rounded-lg border border-stone-200 object-cover">
+                                    <img src="{{ $product->firstImageUrl() }}" alt="" loading="lazy" referrerpolicy="no-referrer" class="h-11 w-11 border border-stone-200 object-cover">
                                 @else
-                                    <span class="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed border-stone-300 text-xs text-stone-400">Nessuna</span>
+                                    <span class="flex h-11 w-11 items-center justify-center border border-dashed border-stone-300 text-[10px] text-stone-400">—</span>
                                 @endif
                             </td>
                             <td class="px-5 py-3 font-medium">{{ $product->reference ?? '—' }}</td>
                             <td class="px-5 py-3 text-stone-600">{{ $product->brand ?? '—' }}</td>
-                            <td class="max-w-xs px-5 py-3">
+                            <td class="max-w-xs min-w-56 px-5 py-3">
                                 <a href="{{ route('admin.hub.products.show', $product) }}" class="font-medium hover:underline">
                                     {{ $product->latestProposal?->fields['name'] ?? $product->rawName() ?? 'Prodotto '.$product->external_id }}
                                 </a>
