@@ -120,6 +120,26 @@ class ShopConsoleTest extends TestCase
         $this->assertNotSame($secret, $shop->refresh()->secret);
     }
 
+    public function test_a_copy_can_take_its_knowledge_from_a_real_shop_but_not_from_itself_or_from_another_copy(): void
+    {
+        $real = Shop::factory()->create(['name' => 'Negozio Vero']);
+        $copy = Shop::factory()->create();
+        $this->actingAs(User::factory()->admin()->create());
+        $save = fn (Shop $shop, mixed $source) => $this->put(route('admin.hub.shops.update', $shop), $this->payload(['slug' => $shop->slug, 'knowledge_shop_id' => $source]));
+
+        $this->get(route('admin.hub.shops.edit', $copy))->assertSee('Dizionario ed esempi')->assertSee('Negozio Vero');
+
+        $save($copy, $real->id)->assertSessionHasNoErrors();
+        $this->assertSame($real->id, $copy->refresh()->knowledge_shop_id);
+        $this->get(route('admin.hub.shops.edit', $copy))->assertSee('vengono da Negozio Vero');
+
+        $save($copy, $copy->id)->assertSessionHasErrors('knowledge_shop_id');
+        $save($real, $copy->id)->assertSessionHasErrors('knowledge_shop_id');
+
+        $save($copy, '')->assertSessionHasNoErrors();
+        $this->assertNull($copy->refresh()->knowledge_shop_id);
+    }
+
     public function test_a_changed_style_guide_becomes_a_new_version_and_an_empty_one_goes_back_to_the_default(): void
     {
         $shop = Shop::factory()->create();

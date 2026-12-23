@@ -6,12 +6,14 @@ use App\Enums\AutonomyLevel;
 use Database\Factories\ShopFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'logo_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'is_active', 'is_paused', 'rewrites_sheets', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'catalog_imported_at', 'last_error'])]
+#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'logo_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'knowledge_shop_id', 'is_active', 'is_paused', 'rewrites_sheets', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'catalog_imported_at', 'last_error'])]
 #[Hidden(['secret'])]
 class Shop extends Model
 {
@@ -82,6 +84,44 @@ class Shop extends Model
     public function activePromptPack(): HasOne
     {
         return $this->hasOne(PromptPack::class)->where('is_active', true)->latestOfMany('version');
+    }
+
+    /**
+     * @return BelongsTo<Shop, $this>
+     */
+    public function knowledgeShop(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'knowledge_shop_id');
+    }
+
+    /**
+     * The shop whose style guide, brand notes, category labels and example sheets are used to write
+     * for this one. A test copy points to the real shop, so it writes as the real shop does.
+     */
+    public function knowledge(): self
+    {
+        return $this->knowledgeShop ?? $this;
+    }
+
+    /**
+     * The categories as the knowledge shop labels them. When they come from another shop,
+     * only the ones that exist on this shop too: an id is written here, so it must exist here.
+     *
+     * @return Builder<ShopCategory>
+     */
+    public function labelledCategories(): Builder
+    {
+        $knowledge = $this->knowledge();
+        $query = ShopCategory::query()->where('shop_id', $knowledge->id);
+
+        if ($knowledge->isNot($this)) {
+            $query->whereIn('external_id', ShopCategory::query()
+                ->select('external_id')
+                ->where('shop_id', $this->id)
+                ->where('is_active', true));
+        }
+
+        return $query;
     }
 
     public function hasSecret(): bool

@@ -63,7 +63,7 @@ class ExampleFinder
         return Proposal::query()
             ->with('product')
             ->whereHas('product', fn ($query) => $query
-                ->where('shop_id', $product->shop_id)
+                ->whereIn('shop_id', array_unique([$product->shop_id, $product->shop->knowledge()->id]))
                 ->where('brand', $product->brand)
                 ->where('status', ProductStatus::Approved)
                 ->whereKeyNot($product->id))
@@ -96,13 +96,16 @@ class ExampleFinder
             return collect();
         }
 
+        // The sheets are the ones of the knowledge shop: a test copy shows the sheets of the real shop.
+        $shopId = $product->shop->knowledge()->id;
+
         return CatalogExample::query()
-            ->where('shop_id', $product->shop_id)
+            ->where('shop_id', $shopId)
             ->where('external_id', '!=', $product->external_id)
             // Sheets approved in the hub already come in as proposals.
             ->whereNotIn('external_id', TrackedProduct::query()
                 ->select('external_id')
-                ->where('shop_id', $product->shop_id)
+                ->where('shop_id', $shopId)
                 ->where('status', ProductStatus::Approved))
             ->whereNotIn('id', $picked->pluck('id'))
             ->tap($scope)

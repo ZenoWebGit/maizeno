@@ -35,6 +35,9 @@
         @include('admin.hub.shops.form')
 
         <p class="mt-5 text-sm text-stone-600">
+            @if ($shop->knowledgeShop)
+                Guida, note delle marche, etichette delle categorie ed esempi vengono da {{ $shop->knowledgeShop->name }}: quelli di questo negozio non vengono usati per scrivere.
+            @endif
             Guida in uso: {{ $styleGuideVersion === 0 ? 'predefinita' : 'versione '.$styleGuideVersion }}.
             Dizionari aggiornati: {{ $shop->dictionaries_synced_at?->format('d/m/Y H:i') ?? 'mai' }}.
             Esempi dal catalogo: {{ $catalogExamples }} {{ $catalogExamples === 1 ? 'scheda' : 'schede' }}, ultima lettura {{ $shop->catalog_imported_at?->format('d/m/Y H:i') ?? 'mai' }}.
