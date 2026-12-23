@@ -17,24 +17,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(AdminUserSeeder::class);
 
-        User::query()->updateOrCreate(
-            ['email' => 'giulia@maizeno.it'],
-            [
-                'name' => 'Giulia Bianchi',
-                'password' => 'password',
-                'is_admin' => false,
-                'email_verified_at' => now(),
-            ],
-        );
-
-        User::query()->updateOrCreate(
-            ['email' => 'luca@maizeno.it'],
-            [
-                'name' => 'Luca Verdi',
-                'password' => 'password',
-                'is_admin' => false,
-                'email_verified_at' => now(),
-            ],
-        );
+        if (app()->environment('local')) {
+            User::factory()->count(2)->create();
+        }
     }
 }
