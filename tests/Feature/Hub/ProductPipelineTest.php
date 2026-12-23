@@ -12,6 +12,7 @@ use App\Hub\Claude\ClaudeException;
 use App\Hub\Claude\ClaudeGateway;
 use App\Hub\Pipeline\ProductPipeline;
 use App\Models\BrandSheet;
+use App\Models\CatalogExample;
 use App\Models\Shop;
 use App\Models\ShopCategory;
 use App\Models\TrackedProduct;
@@ -52,6 +53,23 @@ class ProductPipelineTest extends TestCase
         $this->assertSame(400, $run->input_tokens);
         $this->assertSame(200, $run->output_tokens);
         $this->assertSame(4, $run->steps()->count());
+    }
+
+    public function test_the_examples_of_the_brand_travel_with_the_write_request_apart_from_the_product(): void
+    {
+        [$product, $claude] = $this->scenario(AutonomyLevel::Simulation);
+        CatalogExample::factory()->for($product->shop)->create(['brand' => $product->brand, 'name' => 'Camicia uomo di esempio ZZ9Z999999']);
+
+        app(ProductPipeline::class)->run($product);
+
+        $write = $claude->requestFor('write');
+        $this->assertStringContainsString('ZZ9Z999999', $write->context);
+        $this->assertStringNotContainsString('ZZ9Z999999', $write->user);
+        $this->assertNull($claude->requestFor('evaluate')->context);
+
+        $step = $product->runs()->sole()->steps()->where('name', 'write')->sole();
+        $this->assertSame(mb_strlen($write->context), $step->input['context_length']);
+        $this->assertArrayNotHasKey('context_length', $product->runs()->sole()->steps()->where('name', 'evaluate')->sole()->input);
     }
 
     public function test_research_is_limited_to_the_brand_domains_and_only_extracted_facts_reach_the_writer(): void

@@ -79,9 +79,7 @@ class AnthropicGateway implements ClaudeGateway
             'maxTokens' => $settings['max_tokens'],
             'messages' => $messages,
             'model' => config('hub.claude.model'),
-            'system' => [
-                ['type' => 'text', 'text' => $request->system, 'cacheControl' => ['type' => 'ephemeral']],
-            ],
+            'system' => $this->system($request),
             'thinking' => ['type' => 'adaptive'],
             'outputConfig' => $request->schema === null
                 ? BetaOutputConfig::with(effort: $settings['effort'])
@@ -110,6 +108,22 @@ class AnthropicGateway implements ClaudeGateway
         } catch (Throwable $exception) {
             throw new ClaudeException("Chiamata a Claude fallita al passo {$request->step}: {$exception->getMessage()}", previous: $exception);
         }
+    }
+
+    /**
+     * Two cached blocks: the instructions, the same for a whole shop, then what a group of products shares.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function system(ClaudeRequest $request): array
+    {
+        $blocks = [['type' => 'text', 'text' => $request->system, 'cacheControl' => ['type' => 'ephemeral']]];
+
+        if (filled($request->context)) {
+            $blocks[] = ['type' => 'text', 'text' => $request->context, 'cacheControl' => ['type' => 'ephemeral']];
+        }
+
+        return $blocks;
     }
 
     private function client(): Client

@@ -42,6 +42,7 @@ class AnthropicGatewayTest extends TestCase
         $this->assertSame($schema, $body['output_config']['format']['schema']);
         $this->assertSame('Istruzioni', $body['system'][0]['text']);
         $this->assertSame(['type' => 'ephemeral'], $body['system'][0]['cache_control']);
+        $this->assertCount(1, $body['system']);
         $this->assertSame([['role' => 'user', 'content' => 'Dati']], $body['messages']);
         $this->assertSame('default', $body['fallbacks']);
         $this->assertArrayNotHasKey('tools', $body);
@@ -94,6 +95,18 @@ class AnthropicGatewayTest extends TestCase
         $this->assertSame('assistant', $messages[1]['role']);
         $this->assertSame('Cerco la pagina.', $messages[1]['content'][0]['text']);
         $this->assertSame($this->body(0)['tools'], $this->body(1)['tools']);
+    }
+
+    public function test_shared_material_travels_as_a_second_cached_block_after_the_instructions(): void
+    {
+        $gateway = $this->gateway([$this->message([['type' => 'text', 'text' => '{"name":"Felpa"}']])]);
+
+        $gateway->send(new ClaudeRequest('write', 'Istruzioni', 'Dati', ['type' => 'object'], context: 'Schede di esempio'));
+
+        $body = $this->body(0);
+        $this->assertSame(['Istruzioni', 'Schede di esempio'], array_column($body['system'], 'text'));
+        $this->assertSame(['type' => 'ephemeral'], $body['system'][1]['cache_control']);
+        $this->assertSame([['role' => 'user', 'content' => 'Dati']], $body['messages']);
     }
 
     public function test_a_refusal_is_not_parsed(): void

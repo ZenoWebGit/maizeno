@@ -90,7 +90,8 @@ return [
         'auto_activation_score' => 85,
     ],
 
-    'examples_per_request' => 3,
+    // Quante schede già scritte riceve il modello a ogni richiesta: prima quelle della stessa marca.
+    'examples_per_request' => 100,
 
     /*
     |--------------------------------------------------------------------------
@@ -107,8 +108,8 @@ return [
         'min_summary_lines' => 3,
         // Sotto questa lunghezza la descrizione è della vecchia generazione: non viene mostrata come modello.
         'full_description_min_length' => 800,
-        // Tra quante schede vicine si scelgono gli esempi di una richiesta, per non passare sempre le stesse.
-        'pool_size' => 12,
+        // Se tra gli esempi ci sono meno descrizioni lunghe di così, se ne aggiungono da altre schede del negozio.
+        'min_with_description' => 10,
     ],
 
 ];
