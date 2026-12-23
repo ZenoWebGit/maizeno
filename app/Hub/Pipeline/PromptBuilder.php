@@ -24,7 +24,7 @@ class PromptBuilder
      */
     public function styleGuide(Shop $shop): array
     {
-        $pack = $shop->activePromptPack;
+        $pack = $shop->knowledge()->activePromptPack;
 
         if ($pack !== null) {
             return ['body' => $pack->body, 'version' => $pack->version];
@@ -107,7 +107,7 @@ class PromptBuilder
      */
     public function writeSystem(Shop $shop): string
     {
-        $categories = $shop->categories()
+        $categories = $shop->labelledCategories()
             ->where('label', CategoryLabel::Stable)
             ->where('is_active', true)
             ->orderBy('external_id')

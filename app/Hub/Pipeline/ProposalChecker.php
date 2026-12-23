@@ -6,7 +6,6 @@ use App\Enums\CategoryLabel;
 use App\Enums\ProductStatus;
 use App\Models\CatalogExample;
 use App\Models\Proposal;
-use App\Models\ShopCategory;
 use App\Models\TrackedProduct;
 use Illuminate\Support\Str;
 
@@ -248,8 +247,7 @@ class ProposalChecker
         $issues = [];
         $ids = array_map(intval(...), $fields['secondary_category_ids'] ?? []);
 
-        $known = ShopCategory::query()
-            ->where('shop_id', $product->shop_id)
+        $known = $product->shop->labelledCategories()
             ->whereIn('external_id', $ids)
             ->get()
             ->keyBy('external_id');
@@ -269,8 +267,7 @@ class ProposalChecker
         $defaultId = data_get($product->snapshot, 'default_category.id');
 
         if ($defaultId !== null) {
-            $default = ShopCategory::query()
-                ->where('shop_id', $product->shop_id)
+            $default = $product->shop->labelledCategories()
                 ->where('external_id', (int) $defaultId)
                 ->first();
 
@@ -336,7 +333,7 @@ class ProposalChecker
 
         // The sheets written by hand on the shop count too: a new text must not repeat them.
         $onShop = CatalogExample::query()
-            ->where('shop_id', $product->shop_id)
+            ->where('shop_id', $product->shop->knowledge()->id)
             ->where('brand', $product->brand)
             ->where('external_id', '!=', $product->external_id)
             ->whereNotNull('description')

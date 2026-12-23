@@ -84,7 +84,8 @@ class ProductPipeline
     private function produce(TrackedProduct $product, ProductRun $run, ?string $note): Proposal
     {
         $shop = $product->shop;
-        $sheet = $shop->brandSheets()->where('name', $product->brand)->first();
+        // Domains and notes of the brand come from the knowledge shop; how far the hub may go stays with this shop.
+        $sheet = $shop->knowledge()->brandSheets()->where('name', $product->brand)->first();
         $promptVersion = $this->prompts->styleGuide($shop)['version'];
 
         $facts = $this->research($product, $run, $sheet);

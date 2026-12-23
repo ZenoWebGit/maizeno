@@ -10,6 +10,7 @@ use App\Hub\Sync\DictionarySync;
 use App\Jobs\ImportCatalog;
 use App\Models\AuditLog;
 use App\Models\Shop;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -28,8 +29,9 @@ class ShopController extends Controller
     public function create(): View
     {
         return view('admin.hub.shops.create', [
-            'shop' => new Shop(['language_id' => 1, 'is_active' => true]),
+            'shop' => $shop = new Shop(['language_id' => 1, 'is_active' => true]),
             'styleGuide' => '',
+            'knowledgeShops' => $this->knowledgeShops($shop),
         ]);
     }
 
@@ -57,6 +59,7 @@ class ShopController extends Controller
         return view('admin.hub.shops.edit', [
             'shop' => $shop,
             'styleGuide' => $shop->activePromptPack?->body ?? '',
+            'knowledgeShops' => $this->knowledgeShops($shop),
             'styleGuideVersion' => $prompts->styleGuide($shop)['version'],
             'catalogExamples' => $shop->catalogExamples()->count(),
             'catalogImportError' => $this->catalogImportError($shop),
@@ -146,10 +149,24 @@ class ShopController extends Controller
     /**
      * @return array<string, mixed>
      */
+    /**
+     * The shops this one can take style guide, brand notes, category labels and examples from.
+     *
+     * @return Collection<int, Shop>
+     */
+    private function knowledgeShops(Shop $shop): Collection
+    {
+        return Shop::query()
+            ->whereNull('knowledge_shop_id')
+            ->when($shop->exists, fn ($query) => $query->whereKeyNot($shop->id))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
     private function attributes(SaveShopRequest $request): array
     {
         return [
-            ...$request->safe()->only(['name', 'slug', 'base_url', 'admin_url', 'logo_url', 'language_id', 'autonomy_level', 'spec_feature_name', 'daily_token_limit']),
+            ...$request->safe()->only(['name', 'slug', 'base_url', 'admin_url', 'logo_url', 'language_id', 'autonomy_level', 'spec_feature_name', 'daily_token_limit', 'knowledge_shop_id']),
             'is_active' => $request->boolean('is_active'),
             'is_paused' => $request->boolean('is_paused'),
             'rewrites_sheets' => $request->boolean('rewrites_sheets'),

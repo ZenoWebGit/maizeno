@@ -38,6 +38,8 @@ class SaveShopRequest extends FormRequest
             'autonomy_level' => ['required', Rule::enum(AutonomyLevel::class)],
             'spec_feature_name' => ['nullable', 'string', 'max:255'],
             'daily_token_limit' => ['nullable', 'integer', 'min:1'],
+            // Only a shop with its own knowledge can lend it: no chains, and never the shop itself.
+            'knowledge_shop_id' => ['nullable', 'integer', Rule::exists('shops', 'id')->whereNull('knowledge_shop_id'), Rule::notIn(array_filter([$shop?->id]))],
             'is_active' => ['sometimes', 'boolean'],
             'is_paused' => ['sometimes', 'boolean'],
             'rewrites_sheets' => ['sometimes', 'boolean'],
@@ -53,6 +55,8 @@ class SaveShopRequest extends FormRequest
     {
         return [
             'name.required' => 'Inserisci il nome del negozio.',
+            'knowledge_shop_id.exists' => 'Scegli un negozio che usa il proprio dizionario.',
+            'knowledge_shop_id.not_in' => 'Un negozio non può prendere il dizionario da sé stesso.',
             'slug.required' => 'Inserisci lo slug.',
             'slug.alpha_dash' => 'Lo slug può contenere solo lettere, numeri e trattini.',
             'slug.unique' => 'Questo slug è già in uso.',

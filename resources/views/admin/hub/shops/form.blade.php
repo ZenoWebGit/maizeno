@@ -67,6 +67,20 @@
         </div>
     </div>
 
+    <div>
+        <label for="knowledge_shop_id" class="mb-2 block text-sm font-medium">Dizionario ed esempi</label>
+        <select id="knowledge_shop_id" name="knowledge_shop_id" class="{{ $input }}">
+            <option value="">Di questo negozio</option>
+            @foreach ($knowledgeShops as $option)
+                <option value="{{ $option->id }}" @selected((string) old('knowledge_shop_id', $shop->knowledge_shop_id) === (string) $option->id)>{{ $option->name }}</option>
+            @endforeach
+        </select>
+        <p class="mt-2 text-xs text-stone-500">Per una copia di prova scegli il negozio vero: guida di scrittura, note delle marche, etichette delle categorie ed esempi vengono da lì, così la copia scrive come il negozio vero. Tra le categorie restano solo quelle che esistono anche su questo negozio.</p>
+        @error('knowledge_shop_id')
+            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
     <fieldset>
         <legend class="mb-2 text-sm font-medium">Livello di autonomia</legend>
         <div class="grid gap-2">
