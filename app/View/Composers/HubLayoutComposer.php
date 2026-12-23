@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Enums\ProductStatus;
 use App\Models\Shop;
 use App\Models\TrackedProduct;
 use Illuminate\Http\Request;
@@ -12,11 +13,25 @@ class HubLayoutComposer
     public function __construct(private Request $request) {}
 
     /**
-     * Give the panel layouts the shop whose name and logo go in the page header.
+     * Give the panel layouts the shop whose name and logo they show, and the review backlog.
      */
     public function compose(View $view): void
     {
-        $view->with('hubShop', $this->shop());
+        $shop = $this->shop();
+
+        $view->with('hubShop', $shop);
+        $view->with('hubReviewCount', $this->request->user()?->is_admin ? $this->awaitingReview($shop) : 0);
+    }
+
+    /**
+     * How many product sheets wait for a person, shown next to the menu entry.
+     */
+    private function awaitingReview(?Shop $shop): int
+    {
+        return TrackedProduct::query()
+            ->whereIn('status', ProductStatus::awaitingReview())
+            ->when($shop, fn ($query) => $query->whereBelongsTo($shop))
+            ->count();
     }
 
     private function shop(): ?Shop
