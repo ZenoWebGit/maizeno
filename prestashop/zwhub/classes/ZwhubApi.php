@@ -1,6 +1,6 @@
 <?php
 /**
- * Le sei chiamate dell'hub: eventi, prodotto, dizionari, applica, stato, salute.
+ * Le sette chiamate dell'hub: eventi, prodotto, catalogo, dizionari, applica, stato, salute.
  *
  * Le letture usano query di sola lettura. Le scritture sui prodotti passano dalle
  * classi di PrestaShop (Product), così restano validi hook, indici e cache del negozio.
@@ -21,6 +21,9 @@ class ZwhubApi
 
     /** Minuti tra una riconciliazione e la successiva. */
     const RECONCILE_MINUTES = 10;
+
+    /** Schede restituite al massimo da una pagina del catalogo. */
+    const CATALOG_PAGE_MAX = 200;
 
     /** @var Module */
     private $module;
@@ -50,6 +53,8 @@ class ZwhubApi
                 return $this->events($payload);
             case 'prodotto':
                 return $this->product($payload);
+            case 'catalogo':
+                return $this->catalog($payload);
             case 'dizionari':
                 return $this->dictionaries($payload);
             case 'applica':
@@ -220,6 +225,98 @@ class ZwhubApi
                 'link_rewrite' => (string) $product->link_rewrite,
             ),
         );
+    }
+
+    /**
+     * Le schede già presenti nel catalogo, a pagine, in ordine di identificativo.
+     * Sola lettura: servono all'hub come esempi di scrittura.
+     *
+     * @param array $payload
+     *
+     * @return array
+     */
+    private function catalog(array $payload)
+    {
+        $idLang = $this->languageId($payload);
+        $idShop = (int) $this->context->shop->id;
+        $after = isset($payload['after']) ? max(0, (int) $payload['after']) : 0;
+        $limit = isset($payload['limit']) ? (int) $payload['limit'] : 100;
+        $limit = max(1, min(self::CATALOG_PAGE_MAX, $limit));
+
+        $rows = Db::getInstance()->executeS(
+            'SELECT p.`id_product`, p.`reference`, ps.`active`, ps.`id_category_default`, ps.`date_add`, ps.`date_upd`,
+                m.`name` AS brand, cl.`name` AS default_category, z.`stato`,
+                pl.`name`, pl.`description_short`, pl.`description`, pl.`meta_description`
+            FROM `' . _DB_PREFIX_ . 'product` p
+            INNER JOIN `' . _DB_PREFIX_ . 'product_shop` ps
+                ON (ps.`id_product` = p.`id_product` AND ps.`id_shop` = ' . $idShop . ')
+            INNER JOIN `' . _DB_PREFIX_ . 'product_lang` pl
+                ON (pl.`id_product` = p.`id_product` AND pl.`id_lang` = ' . (int) $idLang . ' AND pl.`id_shop` = ' . $idShop . ')
+            LEFT JOIN `' . _DB_PREFIX_ . 'manufacturer` m ON (m.`id_manufacturer` = p.`id_manufacturer`)
+            LEFT JOIN `' . _DB_PREFIX_ . 'category_lang` cl
+                ON (cl.`id_category` = ps.`id_category_default` AND cl.`id_lang` = ' . (int) $idLang . ' AND cl.`id_shop` = ' . $idShop . ')
+            LEFT JOIN `' . _DB_PREFIX_ . 'zwhub_prodotto` z ON (z.`id_product` = p.`id_product`)
+            WHERE p.`id_product` > ' . $after . '
+            ORDER BY p.`id_product` ASC
+            LIMIT ' . $limit,
+            true,
+            false
+        );
+
+        $rows = is_array($rows) ? $rows : array();
+        $categories = array();
+
+        if (!empty($rows)) {
+            $ids = array();
+
+            foreach ($rows as $row) {
+                $ids[] = (int) $row['id_product'];
+            }
+
+            $links = Db::getInstance()->executeS(
+                'SELECT `id_product`, `id_category`
+                FROM `' . _DB_PREFIX_ . 'category_product`
+                WHERE `id_product` IN (' . implode(',', $ids) . ')
+                ORDER BY `id_product`, `id_category`',
+                true,
+                false
+            );
+
+            foreach (is_array($links) ? $links : array() as $link) {
+                $categories[(int) $link['id_product']][] = (int) $link['id_category'];
+            }
+        }
+
+        $products = array();
+        $cursor = $after;
+
+        foreach ($rows as $row) {
+            $idProduct = (int) $row['id_product'];
+            $cursor = $idProduct;
+
+            $products[] = array(
+                'id_product' => $idProduct,
+                'reference' => (string) $row['reference'],
+                'active' => (bool) $row['active'],
+                'brand' => (string) $row['brand'],
+                'default_category' => array(
+                    'id' => (int) $row['id_category_default'],
+                    'name' => (string) $row['default_category'],
+                ),
+                'category_ids' => isset($categories[$idProduct]) ? $categories[$idProduct] : array(),
+                'review_state' => $row['stato'] === null ? '' : (string) $row['stato'],
+                'date_add' => (string) $row['date_add'],
+                'date_upd' => (string) $row['date_upd'],
+                'texts' => array(
+                    'name' => (string) $row['name'],
+                    'description_short' => (string) $row['description_short'],
+                    'description' => (string) $row['description'],
+                    'meta_description' => (string) $row['meta_description'],
+                ),
+            );
+        }
+
+        return array('products' => $products, 'cursor' => $cursor, 'more' => count($rows) === $limit);
     }
 
     /**

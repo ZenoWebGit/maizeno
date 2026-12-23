@@ -10,6 +10,8 @@ Artisan::command('inspire', function () {
 
 Schedule::command('hub:poll')->everyMinute()->withoutOverlapping(5);
 Schedule::command('hub:sync-dictionaries')->dailyAt('04:30')->withoutOverlapping();
+// The sheets written by hand on the shops change slowly: once a week is enough to keep the examples fresh.
+Schedule::command('hub:import-catalog --queue')->weeklyOn(0, '03:10');
 
 // The scheduler drains the queue, so the host needs no separate worker process: each minute a
 // worker starts, finishes the waiting jobs and exits, and a new one starts only once it is gone.

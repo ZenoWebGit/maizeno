@@ -30,6 +30,25 @@ class PrestaShopConnector implements ShopConnector
         return $this->call('prodotto', ['id_product' => $externalId, 'id_lang' => $this->shop->language_id]);
     }
 
+    public function catalog(int $afterId, int $limit): array
+    {
+        try {
+            $data = $this->call('catalogo', ['after' => $afterId, 'limit' => $limit, 'id_lang' => $this->shop->language_id]);
+        } catch (ConnectorException $exception) {
+            if (str_contains($exception->getMessage(), 'unknown_action')) {
+                throw new ConnectorException('Il modulo sul negozio non sa ancora elencare il catalogo: va aggiornato alla versione 1.1.0 o successiva.', previous: $exception);
+            }
+
+            throw $exception;
+        }
+
+        return [
+            'products' => array_values($data['products'] ?? []),
+            'cursor' => (int) ($data['cursor'] ?? $afterId),
+            'more' => (bool) ($data['more'] ?? false),
+        ];
+    }
+
     public function dictionaries(): array
     {
         $data = $this->call('dizionari', ['id_lang' => $this->shop->language_id]);
