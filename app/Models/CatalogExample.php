@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A sheet already written on the shop, kept as a model of tone and structure.
  */
-#[Fillable(['shop_id', 'external_id', 'reference', 'brand', 'type', 'name', 'summary_lines', 'description', 'has_full_description', 'category_external_ids', 'is_active_on_shop', 'created_on_shop_at'])]
+#[Fillable(['shop_id', 'external_id', 'reference', 'brand', 'type', 'name', 'summary_lines', 'summary_html', 'description', 'description_html', 'meta_description', 'has_full_description', 'category_external_ids', 'is_active_on_shop', 'created_on_shop_at'])]
 class CatalogExample extends Model
 {
     /** @use HasFactory<CatalogExampleFactory> */

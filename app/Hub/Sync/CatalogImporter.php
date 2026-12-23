@@ -101,7 +101,10 @@ class CatalogImporter
             'type' => filled(data_get($row, 'default_category.name')) ? trim((string) data_get($row, 'default_category.name')) : null,
             'name' => Str::limit($name, 480, ''),
             'summary_lines' => $summaryLines,
+            'summary_html' => $this->original(data_get($row, 'texts.description_short')),
             'description' => $description === '' ? null : $description,
+            'description_html' => $this->original(data_get($row, 'texts.description')),
+            'meta_description' => $this->original(data_get($row, 'texts.meta_description')),
             'has_full_description' => Str::length($description) >= config('hub.examples.full_description_min_length'),
             'category_external_ids' => array_values(array_unique(array_map(intval(...), (array) ($row['category_ids'] ?? [])))),
             'is_active_on_shop' => (bool) ($row['active'] ?? false),
@@ -123,6 +126,16 @@ class CatalogImporter
         $withoutCode = $reference !== '' && Str::endsWith($name, $reference) ? trim(Str::beforeLast($name, $reference)) : $name;
 
         return ! (Str::upper($withoutCode) === $withoutCode && preg_match('/\p{L}{4,}/u', $withoutCode));
+    }
+
+    /**
+     * A text exactly as it is written on the shop, markup included, to study how it is formatted.
+     */
+    private function original(mixed $value): ?string
+    {
+        $text = is_string($value) ? trim($value) : '';
+
+        return $text === '' ? null : $text;
     }
 
     private function date(mixed $value): ?CarbonImmutable
