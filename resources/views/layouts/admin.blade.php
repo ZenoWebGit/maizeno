@@ -24,6 +24,12 @@
                     <a href="{{ route('admin.dashboard') }}" class="rounded-lg px-3 py-2 text-sm {{ request()->routeIs('admin.dashboard') ? 'bg-white/10 text-white' : 'text-stone-300 hover:bg-white/5 hover:text-white' }}">
                         Dashboard
                     </a>
+                    <a href="{{ route('admin.hub.products.index') }}" class="rounded-lg px-3 py-2 text-sm {{ request()->routeIs('admin.hub.products.*') ? 'bg-white/10 text-white' : 'text-stone-300 hover:bg-white/5 hover:text-white' }}">
+                        Schede prodotto
+                    </a>
+                    <a href="{{ route('admin.hub.shops.index') }}" class="rounded-lg px-3 py-2 text-sm {{ request()->routeIs('admin.hub.shops.*') ? 'bg-white/10 text-white' : 'text-stone-300 hover:bg-white/5 hover:text-white' }}">
+                        Negozi
+                    </a>
                     <a href="{{ route('admin.users.index') }}" class="rounded-lg px-3 py-2 text-sm {{ request()->routeIs('admin.users.*') ? 'bg-white/10 text-white' : 'text-stone-300 hover:bg-white/5 hover:text-white' }}">
                         Utenti
                     </a>
@@ -51,6 +57,12 @@
                 </header>
 
                 <main class="flex-1 px-5 py-6">
+                    @if ($errors->has('review') || $errors->has('shop'))
+                        <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                            {{ $errors->first('review') ?: $errors->first('shop') }}
+                        </div>
+                    @endif
+
                     @if (session('status'))
                         <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                             {{ session('status') }}
