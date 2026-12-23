@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', 'Marche · '.$shop->name)
 @section('heading', 'Marche di '.$shop->name)
@@ -8,7 +8,7 @@
         Per ogni marca: i siti su cui cercare i dati tecnici e le note per chi scrive. Senza un sito ufficiale il sistema non cerca online e segnala i dati da verificare.
     </p>
 
-    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-stone-50 text-stone-500">
@@ -26,7 +26,7 @@
                             <td class="px-5 py-3 text-stone-600">{{ implode(', ', $brand->official_domains ?? []) ?: 'nessuno' }}</td>
                             <td class="px-5 py-3 text-stone-600">{{ $brand->autonomy_level === null ? 'come il negozio' : \App\Enums\AutonomyLevel::from($brand->autonomy_level)->label() }}</td>
                             <td class="px-5 py-3 text-right">
-                                <a href="{{ route('admin.hub.shops.brands.edit', [$shop, $brand]) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Modifica</a>
+                                <a href="{{ route('admin.hub.shops.brands.edit', [$shop, $brand]) }}" class="hub-btn hub-btn-sm">Modifica</a>
                             </td>
                         </tr>
                     @empty

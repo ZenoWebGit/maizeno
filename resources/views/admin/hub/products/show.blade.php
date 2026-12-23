@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', $product->reference ?? 'Prodotto')
 @section('heading', 'Scheda '.($product->reference ?? $product->external_id))
@@ -8,7 +8,7 @@
     $reviewable = $proposal !== null && $product->status->isAwaitingReview();
     $writes = $product->shop->autonomy_level->writesToShop();
     $selectedCategories = array_map('intval', old('secondary_category_ids', $fields['secondary_category_ids'] ?? []));
-    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15';
+    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-950 focus:ring-2 focus:ring-stone-950/10';
     $factLabels = [
         'composition' => 'Composizione', 'lining' => 'Fodera', 'padding' => 'Imbottitura', 'weight' => 'Pesantezza',
         'fit' => 'Vestibilità', 'closure' => 'Chiusura', 'pockets' => 'Tasche', 'collar' => 'Collo', 'logo' => 'Logo',
@@ -20,7 +20,7 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3 text-sm">
             <a href="{{ route('admin.hub.products.index') }}" class="text-stone-600 hover:underline">← Tutte le schede</a>
-            <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $product->status->badgeClasses() }}">{{ $product->status->label() }}</span>
+            <span class="hub-tag {{ $product->status->badgeClasses() }}">{{ $product->status->label() }}</span>
             <span class="text-stone-600">{{ $product->shop->name }} · {{ $product->brand ?? 'marca non indicata' }}</span>
             @if ($product->score !== null)
                 <span class="font-medium tabular-nums">Punteggio {{ $product->score }}/100</span>
@@ -28,12 +28,12 @@
         </div>
         <div class="flex flex-wrap gap-2">
             @if ($product->shop->backOfficeProductUrl($product->external_id))
-                <a href="{{ $product->shop->backOfficeProductUrl($product->external_id) }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">Apri nel back office</a>
+                <a href="{{ $product->shop->backOfficeProductUrl($product->external_id) }}" target="_blank" rel="noopener noreferrer" class="hub-btn">Apri nel back office</a>
             @endif
             @unless (in_array($product->status, [\App\Enums\ProductStatus::Queued, \App\Enums\ProductStatus::Processing], true))
                 <form method="POST" action="{{ route('admin.hub.products.process', $product) }}">
                     @csrf
-                    <button type="submit" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">{{ $proposal ? 'Rielabora' : 'Elabora ora' }}</button>
+                    <button type="submit" class="hub-btn">{{ $proposal ? 'Rielabora' : 'Elabora ora' }}</button>
                 </form>
             @endunless
         </div>
@@ -63,8 +63,8 @@
     @endif
 
     <div class="grid gap-5 xl:grid-cols-2">
-        <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h2 class="text-base font-semibold">Dati arrivati dal gestionale</h2>
+        <section class="rounded-2xl border border-stone-200 bg-white p-5">
+            <h2 class="hub-heading">Dati arrivati dal gestionale</h2>
 
             @if ($product->firstImageUrl())
                 <div class="mt-4 flex gap-2 overflow-x-auto">
@@ -139,8 +139,8 @@
             @endif
         </section>
 
-        <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h2 class="text-base font-semibold">Proposta{{ $proposal ? ' · versione '.$proposal->version : '' }}</h2>
+        <section class="rounded-2xl border border-stone-200 bg-white p-5">
+            <h2 class="hub-heading">Proposta{{ $proposal ? ' · versione '.$proposal->version : '' }}</h2>
 
             @if ($proposal === null)
                 <p class="mt-4 text-sm text-stone-600">
@@ -206,10 +206,10 @@
                     @if ($reviewable)
                         <div class="flex flex-wrap gap-2">
                             @if ($writes)
-                                <button type="submit" name="activate" value="1" data-primary class="rounded-lg bg-stone-950 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Approva e attiva</button>
-                                <button type="submit" name="activate" value="0" class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">Approva senza attivare</button>
+                                <button type="submit" name="activate" value="1" data-primary class="hub-btn hub-btn-primary">Approva e attiva</button>
+                                <button type="submit" name="activate" value="0" class="hub-btn">Approva senza attivare</button>
                             @else
-                                <button type="submit" name="activate" value="0" data-primary class="rounded-lg bg-stone-950 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Approva la proposta</button>
+                                <button type="submit" name="activate" value="0" data-primary class="hub-btn hub-btn-primary">Approva la proposta</button>
                             @endif
                         </div>
                         <p class="text-xs text-stone-500">Ctrl+Invio (Cmd+Invio su Mac) approva con il primo pulsante.</p>
@@ -225,14 +225,14 @@
                         @error('note')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
-                        <button type="submit" class="mt-3 rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">Rimanda</button>
+                        <button type="submit" class="mt-3 hub-btn">Rimanda</button>
                     </form>
                 @endif
 
                 @if ($writes && $proposal->applied_at)
                     <form method="POST" action="{{ route('admin.hub.products.restore', $product) }}" class="mt-6 border-t border-stone-200 pt-5" onsubmit="return confirm('Rimettere sul negozio i testi originali di questo prodotto?')">
                         @csrf
-                        <button type="submit" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Ripristina l'originale</button>
+                        <button type="submit" class="hub-btn hub-btn-danger">Ripristina l'originale</button>
                     </form>
                 @endif
             @endif
@@ -240,8 +240,8 @@
     </div>
 
     @if ($proposal && $proposal->reviews->isNotEmpty())
-        <section class="mt-5 rounded-2xl border border-stone-200 bg-white p-5 text-sm shadow-sm">
-            <h2 class="text-base font-semibold">Revisioni</h2>
+        <section class="mt-5 rounded-2xl border border-stone-200 bg-white p-5 text-sm">
+            <h2 class="hub-heading">Revisioni</h2>
             <ul class="mt-3 space-y-2">
                 @foreach ($proposal->reviews->sortByDesc('id') as $review)
                     <li>

@@ -1,15 +1,15 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', $brand->name)
 @section('heading', 'Marca '.$brand->name)
 
 @php
-    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15';
+    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-950 focus:ring-2 focus:ring-stone-950/10';
     $level = old('autonomy_level', $brand->autonomy_level);
 @endphp
 
 @section('content')
-    <form method="POST" action="{{ route('admin.hub.shops.brands.update', [$shop, $brand]) }}" class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <form method="POST" action="{{ route('admin.hub.shops.brands.update', [$shop, $brand]) }}" class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-6">
         @csrf
         @method('PATCH')
 
@@ -42,8 +42,8 @@
         </div>
 
         <div class="mt-6 flex gap-2">
-            <button type="submit" class="rounded-lg bg-stone-950 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Salva</button>
-            <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">Annulla</a>
+            <button type="submit" class="hub-btn hub-btn-primary">Salva</button>
+            <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="hub-btn">Annulla</a>
         </div>
     </form>
 @endsection

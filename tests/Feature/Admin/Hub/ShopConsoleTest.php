@@ -63,6 +63,44 @@ class ShopConsoleTest extends TestCase
         $this->assertSame(0, Shop::query()->count());
     }
 
+    public function test_the_header_shows_the_logo_of_the_shop_or_its_name(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $shop = Shop::factory()->create(['name' => 'Negozio Prova']);
+
+        $this->put(route('admin.hub.shops.update', $shop), $this->payload(['name' => 'Negozio Prova', 'logo_url' => 'http://negozio.test/logo.png']))
+            ->assertSessionHasErrors('logo_url');
+
+        $this->get(route('admin.hub.products.index'))
+            ->assertOk()
+            ->assertSee('<title>Schede prodotto · Negozio Prova</title>', false)
+            ->assertDontSee('<img src="https://negozio.test/logo.png"', false);
+
+        $this->put(route('admin.hub.shops.update', $shop), $this->payload(['name' => 'Negozio Prova', 'logo_url' => 'https://negozio.test/logo.png']))
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('admin.hub.products.index'))
+            ->assertSee('<img src="https://negozio.test/logo.png" alt="Negozio Prova"', false);
+    }
+
+    public function test_with_several_shops_the_header_follows_the_shop_of_the_page(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $first = Shop::factory()->create(['logo_url' => 'https://primo.test/logo.png']);
+        $second = Shop::factory()->create(['logo_url' => 'https://secondo.test/logo.png']);
+
+        $this->get(route('admin.hub.shops.index'))
+            ->assertDontSee('https://primo.test/logo.png')
+            ->assertDontSee('https://secondo.test/logo.png');
+
+        $this->get(route('admin.hub.shops.categories.index', $second))
+            ->assertSee('https://secondo.test/logo.png')
+            ->assertDontSee('https://primo.test/logo.png');
+
+        $this->get(route('admin.hub.products.index', ['shop' => $first->id]))
+            ->assertSee('https://primo.test/logo.png');
+    }
+
     public function test_updating_keeps_the_secret_unless_a_new_one_is_asked_and_logs_level_changes(): void
     {
         $shop = Shop::factory()->create();

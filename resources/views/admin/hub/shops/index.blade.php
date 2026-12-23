@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', 'Negozi')
 @section('heading', 'Negozi')
@@ -6,12 +6,12 @@
 @section('content')
     <div class="mb-5 flex items-center justify-between gap-3">
         <p class="text-sm text-stone-600">I negozi collegati all'hub, con il loro livello di autonomia.</p>
-        <a href="{{ route('admin.hub.shops.create') }}" class="rounded-lg bg-stone-950 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">
+        <a href="{{ route('admin.hub.shops.create') }}" class="hub-btn hub-btn-primary">
             Nuovo negozio
         </a>
     </div>
 
-    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-stone-50 text-stone-500">
@@ -34,13 +34,13 @@
                             <td class="px-5 py-3">{{ $shop->autonomy_level->label() }}</td>
                             <td class="px-5 py-3">
                                 @if (! $shop->is_active)
-                                    <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700">Spento</span>
+                                    <span class="hub-tag bg-stone-100 text-stone-700">Spento</span>
                                 @elseif ($shop->is_paused)
-                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">In pausa</span>
+                                    <span class="hub-tag bg-amber-100 text-amber-800">In pausa</span>
                                 @elseif (! $shop->hasSecret())
-                                    <span class="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">Senza segreto</span>
+                                    <span class="hub-tag bg-red-100 text-red-800">Senza segreto</span>
                                 @else
-                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800">Attivo</span>
+                                    <span class="hub-tag bg-emerald-100 text-emerald-800">Attivo</span>
                                 @endif
                                 @if ($shop->last_error)
                                     <p class="mt-2 max-w-xs text-xs text-red-700">{{ $shop->last_error }}</p>
@@ -50,10 +50,10 @@
                             <td class="px-5 py-3 text-stone-600">{{ $shop->last_polled_at?->format('d/m/Y H:i') ?? 'mai' }}</td>
                             <td class="px-5 py-3">
                                 <div class="flex flex-wrap justify-end gap-2">
-                                    <a href="{{ route('admin.hub.products.index', ['shop' => $shop->id]) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Schede</a>
-                                    <a href="{{ route('admin.hub.shops.categories.index', $shop) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Categorie</a>
-                                    <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Marche</a>
-                                    <a href="{{ route('admin.hub.shops.edit', $shop) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Modifica</a>
+                                    <a href="{{ route('admin.hub.products.index', ['shop' => $shop->id]) }}" class="hub-btn hub-btn-sm">Schede</a>
+                                    <a href="{{ route('admin.hub.shops.categories.index', $shop) }}" class="hub-btn hub-btn-sm">Categorie</a>
+                                    <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="hub-btn hub-btn-sm">Marche</a>
+                                    <a href="{{ route('admin.hub.shops.edit', $shop) }}" class="hub-btn hub-btn-sm">Modifica</a>
                                 </div>
                             </td>
                         </tr>

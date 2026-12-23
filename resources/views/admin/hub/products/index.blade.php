@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', 'Schede prodotto')
 @section('heading', 'Schede prodotto')
@@ -19,7 +19,7 @@
 @section('content')
     <dl class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach (['detected' => 'Rilevati oggi', 'processed' => 'Elaborati oggi', 'review' => 'Da rivedere', 'approved' => 'Approvati oggi'] as $key => $label)
-            <div class="rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-sm">
+            <div class="rounded-2xl border border-stone-200 bg-white px-5 py-4">
                 <dt class="text-sm text-stone-500">{{ $label }}</dt>
                 <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $counters[$key] }}</dd>
             </div>
@@ -27,10 +27,10 @@
     </dl>
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <nav class="flex flex-wrap gap-2">
+        <nav class="flex flex-wrap gap-x-6 gap-y-2">
             @foreach ($filters as $key => $label)
                 <a href="{{ route('admin.hub.products.index', array_filter(['filter' => $key, 'shop' => $shopId, 'brand' => $brand])) }}"
-                    class="rounded-lg px-3 py-1.5 text-sm font-medium {{ $filter === $key ? 'bg-stone-950 text-white' : 'border border-stone-300 bg-white hover:bg-stone-50' }}">
+                    class="hub-tab {{ $filter === $key ? 'hub-tab-active' : '' }}">
                     {{ $label }}
                 </a>
             @endforeach
@@ -39,24 +39,24 @@
         <form method="GET" action="{{ route('admin.hub.products.index') }}" class="flex flex-wrap items-center gap-2">
             <input type="hidden" name="filter" value="{{ $filter }}">
             <label for="shop" class="sr-only">Negozio</label>
-            <select id="shop" name="shop" class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm">
+            <select id="shop" name="shop" class="hub-select">
                 <option value="">Tutti i negozi</option>
                 @foreach ($shops as $shop)
                     <option value="{{ $shop->id }}" @selected($shopId === $shop->id)>{{ $shop->name }}</option>
                 @endforeach
             </select>
             <label for="brand" class="sr-only">Marca</label>
-            <select id="brand" name="brand" class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm">
+            <select id="brand" name="brand" class="hub-select">
                 <option value="">Tutte le marche</option>
                 @foreach ($brands as $option)
                     <option value="{{ $option }}" @selected($brand === $option)>{{ $option }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-50">Filtra</button>
+            <button type="submit" class="hub-btn hub-btn-sm">Filtra</button>
         </form>
     </div>
 
-    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <section class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-stone-50 text-stone-500">
@@ -91,7 +91,7 @@
                                 <p class="text-xs text-stone-500">{{ $product->shop->name }}</p>
                             </td>
                             <td class="px-5 py-3">
-                                <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium {{ $product->status->badgeClasses() }}">{{ $product->status->label() }}</span>
+                                <span class="hub-tag {{ $product->status->badgeClasses() }}">{{ $product->status->label() }}</span>
                             </td>
                             <td class="px-5 py-3 tabular-nums">{{ $product->score ?? '—' }}</td>
                             <td class="max-w-sm px-5 py-3 text-stone-600">
@@ -108,9 +108,9 @@
                             <td class="whitespace-nowrap px-5 py-3 text-stone-600">{{ $product->detected_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td class="px-5 py-3">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('admin.hub.products.show', $product) }}" class="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Apri</a>
+                                    <a href="{{ route('admin.hub.products.show', $product) }}" class="hub-btn hub-btn-sm">Apri</a>
                                     @if ($product->shop->backOfficeProductUrl($product->external_id))
-                                        <a href="{{ $product->shop->backOfficeProductUrl($product->external_id) }}" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50">Back office</a>
+                                        <a href="{{ $product->shop->backOfficeProductUrl($product->external_id) }}" target="_blank" rel="noopener noreferrer" class="hub-btn hub-btn-sm">Back office</a>
                                     @endif
                                 </div>
                             </td>
