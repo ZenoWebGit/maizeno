@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -41,6 +42,30 @@ class DashboardControllerTest extends TestCase
         $response->assertSee('Dashboard');
         $response->assertSee('Giulia Bianchi');
         $response->assertSee('Amministratore');
+    }
+
+    public function test_the_dashboard_shares_the_layout_and_the_sections_of_the_review_console(): void
+    {
+        $shop = Shop::factory()->create(['name' => 'Negozio Prova', 'logo_url' => 'https://negozio.test/logo.png']);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('<title>Dashboard · Negozio Prova</title>', false);
+        $response->assertSee('<img src="https://negozio.test/logo.png" alt="Negozio Prova"', false);
+        $response->assertSee('Area riservata');
+        $response->assertDontSee('Revisione schede prodotto');
+
+        foreach ([
+            route('admin.hub.products.index', ['shop' => $shop->id]),
+            route('admin.hub.shops.categories.index', $shop),
+            route('admin.hub.shops.brands.index', $shop),
+            route('admin.hub.shops.index'),
+            route('admin.dashboard'),
+            route('admin.users.index'),
+        ] as $address) {
+            $response->assertSee('href="'.e($address).'"', false);
+        }
     }
 
     public function test_dashboard_escapes_user_provided_names(): void

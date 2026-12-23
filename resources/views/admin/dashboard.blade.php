@@ -1,24 +1,24 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', 'Dashboard')
 @section('heading', 'Dashboard')
 
 @section('content')
     <div class="grid gap-4 md:grid-cols-2">
-        <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <article class="rounded-2xl border border-stone-200 bg-white p-5">
             <p class="text-sm text-stone-500">Utenti registrati</p>
             <p class="mt-2 text-3xl font-semibold">{{ $usersCount }}</p>
         </article>
-        <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <article class="rounded-2xl border border-stone-200 bg-white p-5">
             <p class="text-sm text-stone-500">Amministratori</p>
             <p class="mt-2 text-3xl font-semibold">{{ $adminsCount }}</p>
         </article>
     </div>
 
-    <section class="mt-6 rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <section class="mt-6 rounded-2xl border border-stone-200 bg-white">
         <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
-            <h2 class="font-semibold">Ultimi utenti</h2>
-            <a href="{{ route('admin.users.index') }}" class="text-sm font-medium text-amber-700 hover:text-amber-800">Gestisci utenti</a>
+            <h2 class="hub-heading">Ultimi utenti</h2>
+            <a href="{{ route('admin.users.index') }}" class="hub-btn hub-btn-sm">Gestisci utenti</a>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
@@ -35,7 +35,7 @@
                             <td class="px-5 py-3 font-medium">{{ $user->name }}</td>
                             <td class="px-5 py-3 text-stone-600">{{ $user->email }}</td>
                             <td class="px-5 py-3">
-                                <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $user->is_admin ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-700' }}">
+                                <span class="hub-tag {{ $user->is_admin ? 'bg-stone-950 text-white' : 'bg-stone-100 text-stone-700' }}">
                                     {{ $user->is_admin ? 'Amministratore' : 'Utente' }}
                                 </span>
                             </td>

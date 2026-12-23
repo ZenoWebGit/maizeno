@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @php
-            $pageTitle = trim($__env->yieldContent('title', 'Schede prodotto'));
+            $pageTitle = trim($__env->yieldContent('title', 'Back office'));
             $titleSuffix = $hubShop?->name ?? config('app.name');
         @endphp
         <title>{!! $pageTitle !!}@if (! str_contains(html_entity_decode($pageTitle, ENT_QUOTES), $titleSuffix)) · {{ $titleSuffix }}@endif</title>
@@ -20,7 +20,7 @@
 
         <div class="bg-stone-950 text-white">
             <div class="mx-auto flex max-w-[100rem] items-center justify-between gap-4 px-5 py-2 text-[11px] font-bold uppercase tracking-[0.2em]">
-                <span class="text-brand">Revisione schede prodotto</span>
+                <span class="text-brand">{{ request()->routeIs('admin.hub.*') ? 'Revisione schede prodotto' : 'Area riservata' }}</span>
                 <div class="flex items-center gap-5">
                     <span class="hidden font-normal normal-case tracking-normal text-stone-300 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('admin.logout') }}">
@@ -33,11 +33,7 @@
 
         <header class="mx-auto flex max-w-[100rem] items-center justify-center px-5 py-5">
             <a href="{{ route('admin.hub.products.index') }}" class="block">
-                @if ($hubShop?->logo_url)
-                    <img src="{{ $hubShop->logo_url }}" alt="{{ $hubShop->name }}" referrerpolicy="no-referrer" class="h-11 w-auto">
-                @else
-                    <span class="text-2xl font-black uppercase tracking-[0.12em] text-stone-950">{{ $hubShop?->name ?? config('app.name') }}</span>
-                @endif
+                @include('layouts.partials.brand')
             </a>
         </header>
 
@@ -49,7 +45,8 @@
                     <a href="{{ route('admin.hub.shops.brands.index', $hubShop) }}" class="{{ $navLink }} {{ $navState(request()->routeIs('admin.hub.shops.brands.*')) }}">Marche</a>
                 @endif
                 <a href="{{ route('admin.hub.shops.index') }}" class="{{ $navLink }} {{ $navState(request()->routeIs('admin.hub.shops.index', 'admin.hub.shops.create', 'admin.hub.shops.edit')) }}">Negozi</a>
-                <a href="{{ route('admin.dashboard') }}" class="{{ $navLink }} {{ $navState(false) }} ml-auto">Pannello</a>
+                <a href="{{ route('admin.dashboard') }}" class="{{ $navLink }} {{ $navState(request()->routeIs('admin.dashboard')) }} ml-auto">Dashboard</a>
+                <a href="{{ route('admin.users.index') }}" class="{{ $navLink }} {{ $navState(request()->routeIs('admin.users.*')) }}">Utenti</a>
             </div>
         </nav>
 
