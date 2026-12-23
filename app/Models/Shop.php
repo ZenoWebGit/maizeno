@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'is_active', 'is_paused', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'last_error'])]
+#[Fillable(['name', 'slug', 'platform', 'base_url', 'admin_url', 'logo_url', 'secret', 'language_id', 'autonomy_level', 'spec_feature_name', 'is_active', 'is_paused', 'event_cursor', 'daily_token_limit', 'feature_dictionary', 'last_polled_at', 'dictionaries_synced_at', 'last_error'])]
 #[Hidden(['secret'])]
 class Shop extends Model
 {

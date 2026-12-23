@@ -117,7 +117,7 @@ class ShopController extends Controller
     private function attributes(SaveShopRequest $request): array
     {
         return [
-            ...$request->safe()->only(['name', 'slug', 'base_url', 'admin_url', 'language_id', 'autonomy_level', 'spec_feature_name', 'daily_token_limit']),
+            ...$request->safe()->only(['name', 'slug', 'base_url', 'admin_url', 'logo_url', 'language_id', 'autonomy_level', 'spec_feature_name', 'daily_token_limit']),
             'is_active' => $request->boolean('is_active'),
             'is_paused' => $request->boolean('is_paused'),
         ];

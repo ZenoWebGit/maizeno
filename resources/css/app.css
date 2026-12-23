@@ -7,3 +7,74 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@theme {
+    --color-brand: #ed1c24;
+}
+
+/*
+ * Review console. The hub pages share the panel's utilities; inside this scope the neutral
+ * palette, the corners and the typeface follow the storefront the reviewers already know:
+ * white pages, black bars, square corners, wide-tracked uppercase labels.
+ */
+.hub-theme {
+    --color-stone-50: #f7f7f7;
+    --color-stone-100: #f1f1f1;
+    --color-stone-200: #e5e5e5;
+    --color-stone-300: #cfcfcf;
+    --color-stone-400: #9b9b9b;
+    --color-stone-500: #777777;
+    --color-stone-600: #5c5c5c;
+    --color-stone-700: #383838;
+    --color-stone-800: #1f1f1f;
+    --color-stone-900: #111111;
+    --color-stone-950: #000000;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-2xl: 0;
+
+    font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+}
+
+.hub-theme thead th {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-stone-700;
+}
+
+@layer components {
+    .hub-btn {
+        @apply inline-flex items-center justify-center border border-stone-950 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] whitespace-nowrap text-stone-950 hover:bg-stone-950 hover:text-white;
+    }
+
+    .hub-btn-sm {
+        @apply px-3 py-1.5 text-[11px];
+    }
+
+    .hub-btn-primary {
+        @apply bg-stone-950 text-white hover:bg-stone-700;
+    }
+
+    .hub-btn-danger {
+        @apply border-red-600 text-red-700 hover:bg-red-600 hover:text-white;
+    }
+
+    .hub-select {
+        @apply border border-stone-950 bg-white px-3 py-1.5 text-sm text-stone-950;
+    }
+
+    .hub-tab {
+        @apply border-b-2 border-transparent pb-1 text-xs font-bold uppercase tracking-[0.14em] text-stone-500 hover:text-stone-950;
+    }
+
+    .hub-tab-active {
+        @apply border-stone-950 text-stone-950;
+    }
+
+    .hub-tag {
+        @apply inline-block px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] whitespace-nowrap;
+    }
+
+    .hub-heading {
+        @apply text-sm font-bold uppercase tracking-[0.14em] text-stone-950;
+    }
+}

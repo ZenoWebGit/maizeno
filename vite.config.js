@@ -12,6 +12,10 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Roboto', {
+                    weights: [400, 500, 700, 900],
+                    preload: false,
+                }),
             ],
         }),
         tailwindcss(),

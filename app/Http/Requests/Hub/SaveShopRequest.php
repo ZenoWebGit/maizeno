@@ -33,6 +33,7 @@ class SaveShopRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('shops', 'slug')->ignore($shop)],
             'base_url' => ['required', 'url:https', 'max:255'],
             'admin_url' => ['nullable', 'url:https', 'max:255'],
+            'logo_url' => ['nullable', 'url:https', 'max:2048'],
             'language_id' => ['required', 'integer', 'min:1'],
             'autonomy_level' => ['required', Rule::enum(AutonomyLevel::class)],
             'spec_feature_name' => ['nullable', 'string', 'max:255'],
@@ -57,6 +58,7 @@ class SaveShopRequest extends FormRequest
             'base_url.required' => 'Inserisci l\'indirizzo del negozio.',
             'base_url.url' => 'L\'indirizzo del negozio deve iniziare con https://.',
             'admin_url.url' => 'L\'indirizzo del back office deve iniziare con https://.',
+            'logo_url.url' => 'L\'indirizzo del logo deve iniziare con https://.',
             'language_id.required' => 'Inserisci l\'identificativo della lingua.',
             'autonomy_level.required' => 'Scegli il livello di autonomia.',
         ];

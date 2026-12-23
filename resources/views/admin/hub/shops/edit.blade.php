@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.hub')
 
 @section('title', $shop->name)
 @section('heading', $shop->name)
@@ -15,17 +15,17 @@
     <div class="mb-5 flex max-w-3xl flex-wrap gap-2">
         <form method="POST" action="{{ route('admin.hub.shops.check', $shop) }}">
             @csrf
-            <button type="submit" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">Prova il collegamento</button>
+            <button type="submit" class="hub-btn">Prova il collegamento</button>
         </form>
         <form method="POST" action="{{ route('admin.hub.shops.sync', $shop) }}">
             @csrf
-            <button type="submit" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">Aggiorna i dizionari</button>
+            <button type="submit" class="hub-btn">Aggiorna i dizionari</button>
         </form>
-        <a href="{{ route('admin.hub.shops.categories.index', $shop) }}" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">Categorie</a>
-        <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium hover:bg-stone-50">Marche</a>
+        <a href="{{ route('admin.hub.shops.categories.index', $shop) }}" class="hub-btn">Categorie</a>
+        <a href="{{ route('admin.hub.shops.brands.index', $shop) }}" class="hub-btn">Marche</a>
     </div>
 
-    <form method="POST" action="{{ route('admin.hub.shops.update', $shop) }}" class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <form method="POST" action="{{ route('admin.hub.shops.update', $shop) }}" class="max-w-3xl rounded-2xl border border-stone-200 bg-white p-6">
         @csrf
         @method('PUT')
         @include('admin.hub.shops.form')
@@ -36,8 +36,8 @@
         </p>
 
         <div class="mt-6 flex gap-2">
-            <button type="submit" class="rounded-lg bg-stone-950 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Salva</button>
-            <a href="{{ route('admin.hub.shops.index') }}" class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">Torna ai negozi</a>
+            <button type="submit" class="hub-btn hub-btn-primary">Salva</button>
+            <a href="{{ route('admin.hub.shops.index') }}" class="hub-btn">Torna ai negozi</a>
         </div>
     </form>
 @endsection

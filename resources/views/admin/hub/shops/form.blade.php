@@ -1,5 +1,5 @@
 @php
-    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15';
+    $input = 'w-full rounded-xl border border-stone-300 px-4 py-3 text-sm outline-none focus:border-stone-950 focus:ring-2 focus:ring-stone-950/10';
     $level = old('autonomy_level', $shop->autonomy_level?->value ?? 0);
 @endphp
 
@@ -33,6 +33,15 @@
         <label for="admin_url" class="mb-2 block text-sm font-medium">Indirizzo del back office, per il collegamento alle schede</label>
         <input id="admin_url" name="admin_url" type="url" value="{{ old('admin_url', $shop->admin_url) }}" placeholder="https://" class="{{ $input }}">
         @error('admin_url')
+            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div>
+        <label for="logo_url" class="mb-2 block text-sm font-medium">Indirizzo del logo</label>
+        <input id="logo_url" name="logo_url" type="url" value="{{ old('logo_url', $shop->logo_url) }}" placeholder="https://" class="{{ $input }}">
+        <p class="mt-2 text-xs text-stone-500">L'immagine compare in testata nelle pagine di questo negozio. Vuoto: compare il nome.</p>
+        @error('logo_url')
             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
         @enderror
     </div>
