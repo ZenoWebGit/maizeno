@@ -6,6 +6,7 @@ use App\Enums\ProductStatus;
 use App\Models\CatalogExample;
 use App\Models\Proposal;
 use App\Models\TrackedProduct;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -18,7 +19,12 @@ class ExampleFinder
     public function __construct(private readonly HtmlText $html) {}
 
     /**
-     * Closest sheets first: same brand and type, then same type, then same brand.
+     * The sheets of the brand, the ones of the same type first. When the brand has too few,
+     * sheets of the same type from other brands fill the list, and a few more are added when
+     * too few carry a description worth following.
+     *
+     * The list does not depend on the single product, only on its brand and type: the products
+     * of a load share it, so the request can reuse it from the cache.
      *
      * @return list<array<string, mixed>>
      */
@@ -27,19 +33,32 @@ class ExampleFinder
         $limit = (int) config('hub.examples_per_request');
         $type = data_get($product->snapshot, 'default_category.name');
 
-        $examples = $this->approved($product, $type)->take($limit);
+        $approved = $this->approved($product, $type, $limit);
+        $sheets = collect();
 
-        if ($examples->count() < $limit) {
-            $examples = $examples->concat($this->fromCatalog($product, $type, $limit - $examples->count()));
+        if (filled($product->brand)) {
+            $sheets = $this->sheets($product, $type, $sheets, $limit - $approved->count(),
+                fn (Builder $query) => $query->where('brand', $product->brand));
         }
 
-        return $examples->values()->all();
+        if (filled($type)) {
+            $sheets = $sheets->concat($this->sheets($product, $type, $sheets, $limit - $approved->count() - $sheets->count(),
+                fn (Builder $query) => $query->where('type', $type)));
+        }
+
+        $described = $approved->filter(fn (array $example): bool => filled($example['descrizione'] ?? null))->count()
+            + $sheets->where('has_full_description', true)->count();
+
+        $sheets = $sheets->concat($this->sheets($product, $type, $sheets, (int) config('hub.examples.min_with_description') - $described,
+            fn (Builder $query) => $query->where('has_full_description', true)));
+
+        return $approved->concat($sheets->map($this->example(...)))->values()->all();
     }
 
     /**
      * @return Collection<int, array<string, mixed>>
      */
-    private function approved(TrackedProduct $product, ?string $type): Collection
+    private function approved(TrackedProduct $product, ?string $type, int $limit): Collection
     {
         return Proposal::query()
             ->with('product')
@@ -49,10 +68,11 @@ class ExampleFinder
                 ->where('status', ProductStatus::Approved)
                 ->whereKeyNot($product->id))
             ->latest('id')
-            ->limit(30)
+            ->limit($limit * 2)
             ->get()
             ->unique('tracked_product_id')
             ->sortByDesc(fn (Proposal $proposal): int => data_get($proposal->product->snapshot, 'default_category.name') === $type ? 1 : 0)
+            ->take($limit)
             ->map(fn (Proposal $proposal): array => [
                 'marca' => $proposal->product->brand,
                 'tipo' => data_get($proposal->product->snapshot, 'default_category.name'),
@@ -64,63 +84,49 @@ class ExampleFinder
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * Sheets of the shop not picked yet: same type first, then the ones with a full description, then the most recent.
+     *
+     * @param  Collection<int, CatalogExample>  $picked
+     * @param  Closure(Builder<CatalogExample>): mixed  $scope
+     * @return Collection<int, CatalogExample>
      */
-    private function fromCatalog(TrackedProduct $product, ?string $type, int $limit): Collection
+    private function sheets(TrackedProduct $product, ?string $type, Collection $picked, int $limit, Closure $scope): Collection
     {
-        $tiers = [];
-
-        if (filled($product->brand) && filled($type)) {
-            $tiers[] = fn (Builder $query) => $query->where('brand', $product->brand)->where('type', $type);
+        if ($limit <= 0) {
+            return collect();
         }
 
-        if (filled($type)) {
-            $tiers[] = fn (Builder $query) => $query->where('type', $type);
-        }
-
-        if (filled($product->brand)) {
-            $tiers[] = fn (Builder $query) => $query->where('brand', $product->brand);
-        }
-
-        $picked = collect();
-
-        foreach ($tiers as $tier) {
-            if ($picked->count() >= $limit) {
-                break;
-            }
-
-            $pool = CatalogExample::query()
+        return CatalogExample::query()
+            ->where('shop_id', $product->shop_id)
+            ->where('external_id', '!=', $product->external_id)
+            // Sheets approved in the hub already come in as proposals.
+            ->whereNotIn('external_id', TrackedProduct::query()
+                ->select('external_id')
                 ->where('shop_id', $product->shop_id)
-                ->where('external_id', '!=', $product->external_id)
-                // Sheets approved in the hub already come in as proposals.
-                ->whereNotIn('external_id', TrackedProduct::query()
-                    ->select('external_id')
-                    ->where('shop_id', $product->shop_id)
-                    ->where('status', ProductStatus::Approved))
-                ->whereNotIn('id', $picked->pluck('id'))
-                ->tap($tier)
-                ->orderByDesc('has_full_description')
-                ->orderByDesc('created_on_shop_at')
-                ->orderByDesc('external_id')
-                ->limit(config('hub.examples.pool_size'))
-                ->get();
+                ->where('status', ProductStatus::Approved))
+            ->whereNotIn('id', $picked->pluck('id'))
+            ->tap($scope)
+            ->when(filled($type), fn (Builder $query) => $query->orderByRaw('case when type = ? then 0 else 1 end', [$type]))
+            ->orderByDesc('has_full_description')
+            ->orderByDesc('created_on_shop_at')
+            ->orderByDesc('external_id')
+            ->limit($limit)
+            ->get();
+    }
 
-            // Every product draws its own examples from the pool, and draws the same ones when it is retried.
-            $picked = $picked->concat(
-                $pool
-                    ->sortBy(fn (CatalogExample $example): string => ($example->has_full_description ? '0' : '1').hash('xxh3', "{$product->id}:{$example->id}"))
-                    ->take($limit - $picked->count())
-            );
-        }
-
-        return $picked->map(fn (CatalogExample $example): array => array_filter([
+    /**
+     * @return array<string, mixed>
+     */
+    private function example(CatalogExample $example): array
+    {
+        return array_filter([
             'marca' => $example->brand,
             'tipo' => $example->type,
             'nome' => $example->name,
             'riepilogo' => $example->summary_lines,
             // Short descriptions belong to the old generation of texts: they are not a model to follow.
             'descrizione' => $example->has_full_description ? $this->description($example) : null,
-        ], fn (mixed $value): bool => $value !== null))->values();
+        ], fn (mixed $value): bool => $value !== null);
     }
 
     /**

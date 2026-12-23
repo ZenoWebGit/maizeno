@@ -94,6 +94,7 @@ class ProductPipeline
             system: $this->prompts->writeSystem($shop),
             user: $this->prompts->writeUser($product, $facts, $sheet, $note),
             schema: $this->prompts->writeSchema(),
+            context: $this->prompts->writeExamples($product),
         ));
 
         $fields = $this->validated($written->data, [
@@ -228,7 +229,12 @@ class ProductPipeline
             'name' => $name,
             'status' => 'running',
             'prompt_version' => $promptVersion,
-            'input' => ['user' => $request->user, 'search_domains' => $request->searchDomains],
+            'input' => array_filter([
+                'user' => $request->user,
+                'search_domains' => $request->searchDomains,
+                // The examples are long and shared: only their size is kept with the step.
+                'context_length' => $request->context === null ? null : mb_strlen($request->context),
+            ], fn (mixed $value): bool => $value !== null),
         ]);
 
         try {
